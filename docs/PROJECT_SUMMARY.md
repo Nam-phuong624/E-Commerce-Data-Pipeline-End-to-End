@@ -194,8 +194,8 @@ build_forecast_features
 ### Database: `gold.forecast_q1_2025`
 Kết nối trực tiếp với Power BI để visualize.
 
-### Power BI Dashboard — `dashboard/Final.pbip`
-Dashboard chính thức của dự án (bản gốc: `Final.pbix`), lưu dưới dạng **PBIP** (text, version-control được).
+### Power BI Dashboard — `dashboard/Dashboard.pbip`
+Dashboard chính thức của dự án (bản gốc: `Dashboard.pbix` ở thư mục gốc), lưu dưới dạng **PBIP** (text, version-control được).
 7 trang: Executive Overview · Customer Behavior & Retention · Segmentation & Scoring ·
 Marketing & Channel · Operations & Partners · Forecast Q1-2025 · KPI Dictionary.
 
