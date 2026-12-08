@@ -10,7 +10,9 @@ _archive/
 # ── Power BI ─────────────────────────────────────────────────
 # File .pbix (~500MB, chứa data import) vượt giới hạn 100MB của GitHub.
 # Dashboard được version hoá dưới dạng PBIP (text) trong dashboard/Final.*
+# Riêng dashboard/Final.pbix được lưu qua Git LFS (xem .gitattributes).
 *.pbix
+!dashboard/Final.pbix
 **/.pbi/localSettings.json
 **/.pbi/cache.abf
 

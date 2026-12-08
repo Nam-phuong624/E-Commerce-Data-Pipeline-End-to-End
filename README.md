@@ -109,15 +109,28 @@ Dashboard chính là **`dashboard/Final.pbip`** — bản text (PBIP) của `Fin
 6. Forecast Q1-2025
 7. KPI Dictionary
 
-File `.pbix` gốc (~500 MB vì chứa dữ liệu import) vượt giới hạn 100 MB/file của GitHub nên
-không nằm trong repo. Để mở dashboard:
+Có 2 cách mở dashboard:
+
+**Cách 1 — file `dashboard/Final.pbix` (đã kèm dữ liệu, mở là xem được ngay)**
+
+File `.pbix` gốc (~500 MB vì chứa dữ liệu import) được lưu bằng **Git LFS**. Cần cài
+[Git LFS](https://git-lfs.com) trước khi clone, nếu không bạn chỉ nhận được một file con trỏ nhỏ:
+
+```bash
+git lfs install
+git clone https://github.com/Nam-phuong624/E-Commerce-Data-Pipeline-End-to-End.git
+# Nếu đã clone trước khi cài Git LFS:
+git lfs pull
+```
+
+**Cách 2 — file `dashboard/Final.pbip` (bản text, không kèm dữ liệu)**
 
 1. Chạy pipeline để có dữ liệu trong kho trung tâm (`localhost:5434`, database `postgres`).
 2. Mở `dashboard/Final.pbip` bằng Power BI Desktop (bật *File → Options → Preview features →
    Power BI Project (.pbip) save option* nếu bản Power BI cũ).
 3. Nhập thông tin đăng nhập PostgreSQL khi được hỏi → **Refresh**.
 
-Muốn có lại file `.pbix`: trong Power BI Desktop chọn *File → Save as → .pbix*.
+> Khi sửa dashboard, hãy lưu cả `.pbix` và `.pbip` (*File → Save as*) để hai bản luôn khớp nhau.
 
 ## Bảo mật
 
