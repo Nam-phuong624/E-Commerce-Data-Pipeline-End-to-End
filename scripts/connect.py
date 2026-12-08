@@ -9,8 +9,8 @@ def setup_project_database():
         "host": os.getenv(
             "DB_HOST", "db_hcm"
         ),  # Quan trọng: đổi localhost thành tên service
-        "user": os.getenv("DB_USER", "namphuong"),
-        "password": os.getenv("DB_PASS", "2104"),
+        "user": os.getenv("DB_USER", os.getenv("POSTGRES_USER", "postgres")),
+        "password": os.getenv("DB_PASS", os.getenv("POSTGRES_PASSWORD", "")),
         "port": os.getenv("DB_PORT", "5432"),
         "database": "postgres",  # Kết nối vào db mặc định để tạo db mới
     }

@@ -1,0 +1,1118 @@
+table 'gold forecast_q1_2025'
+	lineageTag: 8e7f4b4f-839f-44bd-bf43-5b24e35c1931
+
+	measure Revenue_Forecast = ```
+			
+			CALCULATE(
+			    SUM('gold forecast_q1_2025'[target_revenue]),
+			    ALL('silver date') 
+			)
+			```
+		lineageTag: c118c225-572b-4b15-93a1-18d5a808652a
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Customer = AVERAGE('gold forecast_q1_2025'[target_active_customers_90d])
+		lineageTag: db6c9b9e-b791-4c7c-a0d5-0ded2bcc5bd7
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Items sold' = SUM('gold forecast_q1_2025'[target_items_sold])
+		lineageTag: ddef8d1e-feab-4033-b4f8-1e53925f491d
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Avg AOV' = AVERAGE('gold forecast_q1_2025'[target_aov])
+		lineageTag: 1f9a5ce9-b4df-47d3-9c52-9252f544f09c
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Revenue high' = SUM('gold forecast_q1_2025'[target_revenue_high])
+		lineageTag: fd7cc5a5-ca43-4bd1-a94a-671908ca5ca6
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Revenue low' = SUM('gold forecast_q1_2025'[target_revenue_low])
+		lineageTag: 436bc52b-36be-430b-a98c-2046dedf8f0b
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Color AOV MAPE' =
+			
+			VAR CurrentMAPE = AVERAGE('gold forecast_q1_2025'[bt_mape_aov])
+			RETURN
+			    SWITCH( TRUE(),
+			        CurrentMAPE <= 0.05, "#228B22", -- Forest Green (Xanh)
+			        CurrentMAPE <= 0.08, "#FFD700", -- Gold (Vàng)
+			        CurrentMAPE <= 0.10, "#FF4500", -- Orange Red (Đỏ)
+			        "#808080" -- Grey cho các trường hợp khác
+			    )
+		lineageTag: cd3800f1-283d-4608-b6ff-5fc35d6cd82c
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Avg MAPE AOV' =
+			
+			VAR value_avg = AVERAGE('gold forecast_q1_2025'[bt_mape_aov])*100
+			RETURN "MAPE " & FORMAT(value_avg, "0.00") & " %"
+		lineageTag: 8e77f5db-0418-4900-aa9d-2490a0673ba5
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Avg MAPE Revenue' =
+			
+			VAR value_avg = AVERAGE('gold forecast_q1_2025'[bt_mape_revenue])*100
+			RETURN "MAPE " & FORMAT(value_avg, "0.00") & " %"
+		formatString: 0
+		lineageTag: 51019f5c-49ef-4c7d-9894-9fb8fe07710b
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure 'Avg MAPE Customer' =
+			
+			VAR value_avg = AVERAGE('gold forecast_q1_2025'[bt_mape_active_customers_90d])*100
+			RETURN "MAPE " & FORMAT(value_avg, "0.00") & " %"
+		lineageTag: 200c47d1-3037-4a99-b200-129a9d7db4b6
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Avg MAPE Item sold' =
+			
+			VAR value_avg = AVERAGE('gold forecast_q1_2025'[bt_mape_items_sold])*100
+			RETURN "MAPE " & FORMAT(value_avg, "0.00") & " %"
+		lineageTag: 5e30fc6c-df91-454b-b741-9a3ba7d4f559
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Color Revenue MAPE' =
+			
+			VAR CurrentMAPE = AVERAGE('gold forecast_q1_2025'[bt_mape_revenue])
+			RETURN
+			    SWITCH( TRUE(),
+			        CurrentMAPE <= 0.05, "#228B22", -- Forest Green (Xanh)
+			        CurrentMAPE <= 0.08, "#FFD700", -- Gold (Vàng)
+			        CurrentMAPE <= 0.10, "#FF4500", -- Orange Red (Đỏ)
+			        "#808080" -- Grey cho các trường hợp khác
+			    )
+		lineageTag: c28339d0-a1b8-444d-9216-8e65561e9d26
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Color Customers MAPE' =
+			
+			VAR CurrentMAPE = AVERAGE('gold forecast_q1_2025'[bt_mape_active_customers_90d])
+			RETURN
+			    SWITCH( TRUE(),
+			        CurrentMAPE <= 0.05, "#228B22", -- Forest Green (Xanh)
+			        CurrentMAPE <= 0.08, "#FFD700", -- Gold (Vàng)
+			        CurrentMAPE <= 0.10, "#FF4500", -- Orange Red (Đỏ)
+			        "#808080" -- Grey cho các trường hợp khác
+			    )
+		lineageTag: d9c4cd9a-af39-4f57-bee8-2cc8155f9be2
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Color Item sold MAPE' =
+			
+			VAR CurrentMAPE = AVERAGE('gold forecast_q1_2025'[bt_mape_items_sold])
+			RETURN
+			    SWITCH( TRUE(),
+			        CurrentMAPE <= 0.05, "#228B22", -- Forest Green (Xanh)
+			        CurrentMAPE <= 0.08, "#FFD700", -- Gold (Vàng)
+			        CurrentMAPE <= 0.10, "#FF4500", -- Orange Red (Đỏ)
+			        "#808080" -- Grey cho các trường hợp khác
+			    )
+		lineageTag: 80ade5ca-e80b-4545-a933-c32d908f1f79
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure '% Growth' = ```
+			
+			VAR _current = [Revenue_Forecast]
+			VAR _past = [Revenue_Q1_2024]
+			RETURN 
+			DIVIDE(_current - _past, _past)
+			```
+		lineageTag: 6ef86765-b0c3-4428-89d0-01f9c00b32e6
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Forecast Custom Label' = ```
+			
+			VAR _val = [Revenue_Forecast]
+			VAR _pct = [% Growth]
+			RETURN 
+			-- Chia cho 10^9 và lấy 2 chữ số thập phân
+			FORMAT(_pct, "+0.00%;-0.00%")
+			```
+		lineageTag: 8776460a-5ee5-4322-8a01-1d16bfb73cbe
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Color Growth' = ```
+			
+			VAR _pct = [% Growth]
+			RETURN 
+			    IF(_pct > 0, "#228B22", "#FF0000") 
+			    -- #228B22 là màu xanh lá đậm (Forest Green), #FF0000 là màu đỏ
+			```
+		lineageTag: 35b6ab6f-f8f9-48cc-bc96-51e3da0a8291
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Revenue_ = SUM('gold forecast_q1_2025'[target_revenue])
+		lineageTag: ae773a3e-9dc6-46b5-aaee-5b83f317956a
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Revenue_Same_Month_2024 =
+			
+			VAR CurrentMonth = SELECTEDVALUE('silver date'[month])
+			RETURN
+			CALCULATE(
+			    SUM('gold fact_sales_performance'[price]),
+			    'silver date'[year] = 2024,
+			    'silver date'[month] = CurrentMonth,
+			    ALL('silver date') -- Giải phóng bộ lọc để tìm về năm 2024
+			)
+		lineageTag: 6069e91d-92ec-4573-b252-38ebf58fa0e5
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Growth_Pct_MoM_YoY =
+			
+			VAR Rev_2025 = SUM('gold forecast_q1_2025'[target_revenue])
+			VAR Rev_2024 = [Revenue_Same_Month_2024]
+			RETURN
+			IF(
+			    SELECTEDVALUE('silver date'[year]) = 2025 && NOT(ISBLANK(Rev_2025)),
+			    DIVIDE(Rev_2025 - Rev_2024, Rev_2024)
+			)
+		lineageTag: 3a865581-d000-4a29-80f3-89dbc525ab83
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Growth_Label =
+			
+			VAR Pct = [Growth_Pct_MoM_YoY]
+			VAR Indicator = IF(Pct > 0, "▲ ", "▼ ")
+			RETURN
+			IF(
+			    NOT(ISBLANK(Pct)),
+			    Indicator & FORMAT(ABS(Pct), "0.0%")
+			)
+		lineageTag: 1faecad4-8394-4b64-aab7-e1de49dfd735
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Growth_Color_Logic =
+			
+			VAR Pct = [Growth_Pct_MoM_YoY]
+			RETURN
+			IF(Pct > 0, "#00AD43", "#E81123") -- Mã màu xanh lá và đỏ chuẩn
+		lineageTag: 8d22beab-5c1a-4d26-b3c9-8f270a699178
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Growth_Pct_Label = ```
+			
+			VAR CurrentMonth = SELECTEDVALUE('silver date'[month])
+			VAR Revenue2025 = [Revenue_Forecast_2025] -- Đây là Measure dự báo bạn vừa tạo
+			VAR Revenue2024 = 
+			    CALCULATE(
+			        SUM('gold fact_sales_performance'[price]),
+			        'silver date'[year] = 2024,
+			        'silver date'[month] = CurrentMonth,
+			        ALL('silver date')
+			    )
+			VAR PctChange = DIVIDE(Revenue2025 - Revenue2024, Revenue2024)
+			
+			RETURN
+			-- Chỉ hiển thị nhãn cho năm 2025 và bỏ qua điểm nối tháng 12/2024
+			IF(
+			    SELECTEDVALUE('silver date'[year]) = 2025,
+			    IF(PctChange > 0, "▲ ", "▼ ") & FORMAT(ABS(PctChange), "0.0%")
+			)
+			```
+		lineageTag: 3c2c03ff-6848-4f78-8e31-82b4fde416f7
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Growth_Color = ```
+			
+			VAR CurrentMonth = SELECTEDVALUE('silver date'[month])
+			VAR Revenue2025 = [Revenue_Forecast_2025]
+			VAR Revenue2024 = 
+			    CALCULATE(
+			        SUM('gold fact_sales_performance'[price]),
+			        'silver date'[year] = 2024,
+			        'silver date'[month] = CurrentMonth,
+			        ALL('silver date')
+			    )
+			RETURN
+			    IF(Revenue2025 > Revenue2024, "#00AD43", "#E81123") -- Xanh khi tăng, Đỏ khi giảm
+			```
+		lineageTag: 685f1bec-53c6-482a-a113-2e4bfdf57618
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Label_Jan_Feb =
+			
+			IF(
+			    SELECTEDVALUE('silver date'[month]) IN {1, 2},
+			    [Growth_Pct_Label]
+			)
+		lineageTag: 389370a3-e4a9-4010-b698-a67b699f5025
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Label_Mar_Only =
+			
+			IF(
+			    SELECTEDVALUE('silver date'[month]) = 3,
+			    [Growth_Pct_Label]
+			)
+		lineageTag: 210937c5-acea-4246-b780-35a3e1a528a7
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column branch_code
+		dataType: string
+		lineageTag: fceb6f8b-89e5-46ed-beed-19489ca25a69
+		summarizeBy: none
+		sourceColumn: branch_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column year
+		dataType: int64
+		formatString: 0
+		lineageTag: a850a8a3-9578-443f-b5cb-64651b7f5fd2
+		summarizeBy: sum
+		sourceColumn: year
+
+		annotation SummarizationSetBy = Automatic
+
+	column month_num
+		dataType: int64
+		formatString: 0
+		lineageTag: 65b904a9-5179-4f2a-9a65-149afafbade7
+		summarizeBy: sum
+		sourceColumn: month_num
+
+		annotation SummarizationSetBy = Automatic
+
+	column quarter
+		dataType: int64
+		formatString: 0
+		lineageTag: 52771378-863c-466a-baa8-4e730fc0d503
+		summarizeBy: sum
+		sourceColumn: quarter
+
+		annotation SummarizationSetBy = Automatic
+
+	column month
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 162c02f0-b567-4614-bacb-965966c5ae8c
+		summarizeBy: none
+		sourceColumn: month
+
+		changedProperty = DataType
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column target_active_customers_90d
+		dataType: double
+		lineageTag: e1d9eb72-b67e-4ba0-b513-c1d1ff7441b8
+		summarizeBy: sum
+		sourceColumn: target_active_customers_90d
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column target_active_customers_90d_low
+		dataType: double
+		lineageTag: f3fd2806-9cdc-4c13-98e3-7936ce34e7a0
+		summarizeBy: sum
+		sourceColumn: target_active_customers_90d_low
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column target_active_customers_90d_high
+		dataType: double
+		lineageTag: 7eed592c-0054-4c6b-815a-32e11356566f
+		summarizeBy: sum
+		sourceColumn: target_active_customers_90d_high
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column prophet_active_customers_90d
+		dataType: double
+		lineageTag: 478f8e21-8942-4803-b915-953f805d4938
+		summarizeBy: sum
+		sourceColumn: prophet_active_customers_90d
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column xgb_active_customers_90d
+		dataType: double
+		lineageTag: a536f3e5-97ec-450e-8d01-9907e7c086f5
+		summarizeBy: sum
+		sourceColumn: xgb_active_customers_90d
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column bt_mape_active_customers_90d
+		dataType: double
+		lineageTag: 16c9cfe8-3518-4fc7-81ad-bf8ff6805ae6
+		summarizeBy: sum
+		sourceColumn: bt_mape_active_customers_90d
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column bt_r2_active_customers_90d
+		dataType: double
+		lineageTag: ce77b690-5d96-4623-9748-b129ca302ef2
+		summarizeBy: sum
+		sourceColumn: bt_r2_active_customers_90d
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column confidence_active_customers_90d
+		dataType: string
+		lineageTag: 326a5275-f0d3-4c4d-b5da-d09a796fd12c
+		summarizeBy: none
+		sourceColumn: confidence_active_customers_90d
+
+		annotation SummarizationSetBy = Automatic
+
+	column target_items_sold
+		dataType: double
+		lineageTag: 5499614d-7684-4e6d-85e8-1a33bd269c39
+		summarizeBy: sum
+		sourceColumn: target_items_sold
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column target_items_sold_low
+		dataType: double
+		lineageTag: c2c4dccd-9c6d-4b60-840c-7b7fc9244bab
+		summarizeBy: sum
+		sourceColumn: target_items_sold_low
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column target_items_sold_high
+		dataType: double
+		lineageTag: 146a6bd6-a386-41ce-95d4-1692ab95ea03
+		summarizeBy: sum
+		sourceColumn: target_items_sold_high
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column prophet_items_sold
+		dataType: double
+		lineageTag: 294d6a9e-59a0-4645-a5bd-c2bb22159a4e
+		summarizeBy: sum
+		sourceColumn: prophet_items_sold
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column xgb_items_sold
+		dataType: double
+		lineageTag: 861c1b4c-f8d3-4302-8242-d2977b020ee4
+		summarizeBy: sum
+		sourceColumn: xgb_items_sold
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column bt_mape_items_sold
+		dataType: double
+		lineageTag: e2ea9422-7ba7-4298-a51e-da8c61c67573
+		summarizeBy: sum
+		sourceColumn: bt_mape_items_sold
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column bt_r2_items_sold
+		dataType: double
+		lineageTag: f234b341-ae98-41d7-bf37-8c15be0c02bd
+		summarizeBy: sum
+		sourceColumn: bt_r2_items_sold
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column confidence_items_sold
+		dataType: string
+		lineageTag: e3680549-8e3c-4d02-ba9a-19aed7d91f35
+		summarizeBy: none
+		sourceColumn: confidence_items_sold
+
+		annotation SummarizationSetBy = Automatic
+
+	column target_aov
+		dataType: double
+		lineageTag: 8076ece3-9bac-4702-afb5-7ac324e9fa31
+		summarizeBy: sum
+		sourceColumn: target_aov
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column target_aov_low
+		dataType: double
+		lineageTag: f6ee92e1-f1f4-4d2a-b910-189ec157e539
+		summarizeBy: sum
+		sourceColumn: target_aov_low
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column target_aov_high
+		dataType: double
+		lineageTag: 12c9afea-ae69-4d27-9380-b7c4bdbbf3ce
+		summarizeBy: sum
+		sourceColumn: target_aov_high
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column prophet_aov
+		dataType: double
+		lineageTag: 4f6dcc55-1fa6-4839-9c3e-4fda72fb94d1
+		summarizeBy: sum
+		sourceColumn: prophet_aov
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column xgb_aov
+		dataType: double
+		lineageTag: 71af856f-47f1-4e45-b33a-3ff977ce2e30
+		summarizeBy: sum
+		sourceColumn: xgb_aov
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column bt_mape_aov
+		dataType: double
+		lineageTag: 54085371-9927-4a33-93bf-48760c15459d
+		summarizeBy: sum
+		sourceColumn: bt_mape_aov
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column bt_r2_aov
+		dataType: double
+		lineageTag: 506a6e38-c334-4236-873f-653cc170d322
+		summarizeBy: sum
+		sourceColumn: bt_r2_aov
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column confidence_aov
+		dataType: string
+		lineageTag: a108a235-1812-4c71-b234-b1b3cf10faf2
+		summarizeBy: none
+		sourceColumn: confidence_aov
+
+		annotation SummarizationSetBy = Automatic
+
+	column target_orders_electronics
+		dataType: double
+		lineageTag: 5fc977de-dbb7-4a88-93b5-41882c45f031
+		summarizeBy: sum
+		sourceColumn: target_orders_electronics
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column target_orders_electronics_low
+		dataType: double
+		lineageTag: 917324eb-2dce-4cb3-9e32-c721492a8415
+		summarizeBy: sum
+		sourceColumn: target_orders_electronics_low
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column target_orders_electronics_high
+		dataType: double
+		lineageTag: 6483743c-b13a-4f28-8f59-6c2a475367e8
+		summarizeBy: sum
+		sourceColumn: target_orders_electronics_high
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column prophet_orders_electronics
+		dataType: double
+		lineageTag: 3d81e958-d720-4b7e-9d91-17517d05486f
+		summarizeBy: sum
+		sourceColumn: prophet_orders_electronics
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column xgb_orders_electronics
+		dataType: double
+		lineageTag: f3e1d53d-3233-402b-a4ab-3669bd5161fd
+		summarizeBy: sum
+		sourceColumn: xgb_orders_electronics
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column bt_mape_orders_electronics
+		dataType: double
+		lineageTag: 1ce64057-036a-4ca0-ba9b-39a7c8fe16ce
+		summarizeBy: sum
+		sourceColumn: bt_mape_orders_electronics
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column bt_r2_orders_electronics
+		dataType: double
+		lineageTag: f52f7233-7fe1-4af6-9946-719450b03ce2
+		summarizeBy: sum
+		sourceColumn: bt_r2_orders_electronics
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column confidence_orders_electronics
+		dataType: string
+		lineageTag: c5e8bfc5-d770-42c2-9e53-8d49e826ae06
+		summarizeBy: none
+		sourceColumn: confidence_orders_electronics
+
+		annotation SummarizationSetBy = Automatic
+
+	column target_orders_home
+		dataType: double
+		lineageTag: fc27c71e-c3ce-4a32-a939-fc3f77241c7f
+		summarizeBy: sum
+		sourceColumn: target_orders_home
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column target_orders_home_low
+		dataType: double
+		lineageTag: 035c0657-85ef-4614-a3f5-a9d045df7afc
+		summarizeBy: sum
+		sourceColumn: target_orders_home_low
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column target_orders_home_high
+		dataType: double
+		lineageTag: ca8f2b9d-9767-4157-9779-f0068f57b641
+		summarizeBy: sum
+		sourceColumn: target_orders_home_high
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column prophet_orders_home
+		dataType: double
+		lineageTag: e8607dd4-5dbf-4774-9a6a-a53230ef7729
+		summarizeBy: sum
+		sourceColumn: prophet_orders_home
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column xgb_orders_home
+		dataType: double
+		lineageTag: 4f58be6f-c355-4c16-9221-f94238292b98
+		summarizeBy: sum
+		sourceColumn: xgb_orders_home
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column bt_mape_orders_home
+		dataType: double
+		lineageTag: 4070ec4e-fe88-4f81-89e5-043e05da063e
+		summarizeBy: sum
+		sourceColumn: bt_mape_orders_home
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column bt_r2_orders_home
+		dataType: double
+		lineageTag: 919221cd-d048-41a6-ae17-ff5e66a54fda
+		summarizeBy: sum
+		sourceColumn: bt_r2_orders_home
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column confidence_orders_home
+		dataType: string
+		lineageTag: d19989df-e6a8-4c9c-bc74-a805a15b4b9b
+		summarizeBy: none
+		sourceColumn: confidence_orders_home
+
+		annotation SummarizationSetBy = Automatic
+
+	column target_orders_fashion
+		dataType: double
+		lineageTag: a21b5e94-2c55-4928-b539-fa1cd2cb4416
+		summarizeBy: sum
+		sourceColumn: target_orders_fashion
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column target_orders_fashion_low
+		dataType: double
+		lineageTag: 7a03f871-fdcc-4458-83b5-569b7a767d1f
+		summarizeBy: sum
+		sourceColumn: target_orders_fashion_low
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column target_orders_fashion_high
+		dataType: double
+		lineageTag: 0039fdfb-2b3a-470d-b76c-72eeec0c410d
+		summarizeBy: sum
+		sourceColumn: target_orders_fashion_high
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column prophet_orders_fashion
+		dataType: double
+		lineageTag: 32d756f0-994d-428c-9649-7aa1594a8ff8
+		summarizeBy: sum
+		sourceColumn: prophet_orders_fashion
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column xgb_orders_fashion
+		dataType: double
+		lineageTag: 475d7f46-1f88-45b2-bd50-36d7020b2b56
+		summarizeBy: sum
+		sourceColumn: xgb_orders_fashion
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column bt_mape_orders_fashion
+		dataType: double
+		lineageTag: 8b238d46-6f4a-4c99-bf7a-683d793b3d9a
+		summarizeBy: sum
+		sourceColumn: bt_mape_orders_fashion
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column bt_r2_orders_fashion
+		dataType: double
+		lineageTag: 3cefae12-a028-42c3-9e17-3d0478832c51
+		summarizeBy: sum
+		sourceColumn: bt_r2_orders_fashion
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column confidence_orders_fashion
+		dataType: string
+		lineageTag: 6cf0f0f9-8ce6-4674-8961-dd8f65d6337d
+		summarizeBy: none
+		sourceColumn: confidence_orders_fashion
+
+		annotation SummarizationSetBy = Automatic
+
+	column target_orders_toys
+		dataType: double
+		lineageTag: e7a34509-6795-4fe5-a420-5618582855f5
+		summarizeBy: sum
+		sourceColumn: target_orders_toys
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column target_orders_toys_low
+		dataType: double
+		lineageTag: bcfdff9f-00a3-4103-8886-e5eb073c6dff
+		summarizeBy: sum
+		sourceColumn: target_orders_toys_low
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column target_orders_toys_high
+		dataType: double
+		lineageTag: d0e1122d-a206-434c-b53d-974e5ea03690
+		summarizeBy: sum
+		sourceColumn: target_orders_toys_high
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column prophet_orders_toys
+		dataType: double
+		lineageTag: 3d4c2d28-3158-4e2b-a8fc-51f4bf766813
+		summarizeBy: sum
+		sourceColumn: prophet_orders_toys
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column xgb_orders_toys
+		dataType: double
+		lineageTag: 89d65056-34c4-4790-a017-dfaa0825de23
+		summarizeBy: sum
+		sourceColumn: xgb_orders_toys
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column bt_mape_orders_toys
+		dataType: double
+		lineageTag: cd04e2ed-354d-4585-9583-0ad988c60adc
+		summarizeBy: sum
+		sourceColumn: bt_mape_orders_toys
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column bt_r2_orders_toys
+		dataType: double
+		lineageTag: 658cdd00-c494-47d7-8825-b06874b207b4
+		summarizeBy: sum
+		sourceColumn: bt_r2_orders_toys
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column confidence_orders_toys
+		dataType: string
+		lineageTag: 0dd68394-3ba0-49bf-8900-9eb6637b4ba3
+		summarizeBy: none
+		sourceColumn: confidence_orders_toys
+
+		annotation SummarizationSetBy = Automatic
+
+	column target_orders_tools
+		dataType: double
+		lineageTag: 746d05b9-13e9-4809-843f-2c3977b8c8e5
+		summarizeBy: sum
+		sourceColumn: target_orders_tools
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column target_orders_tools_low
+		dataType: double
+		lineageTag: 48bbc1b0-d8d0-457e-b3ee-f2b7accb0111
+		summarizeBy: sum
+		sourceColumn: target_orders_tools_low
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column target_orders_tools_high
+		dataType: double
+		lineageTag: 312721b0-62f4-4eec-8b18-f45a1d1277bf
+		summarizeBy: sum
+		sourceColumn: target_orders_tools_high
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column prophet_orders_tools
+		dataType: double
+		lineageTag: f4134579-4b66-4009-843a-4e01a2338bd7
+		summarizeBy: sum
+		sourceColumn: prophet_orders_tools
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column xgb_orders_tools
+		dataType: double
+		lineageTag: b6addc40-e923-4245-950f-dedfd96a608c
+		summarizeBy: sum
+		sourceColumn: xgb_orders_tools
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column bt_mape_orders_tools
+		dataType: double
+		lineageTag: e4608aad-cf0e-484f-a7b4-669543e806c9
+		summarizeBy: sum
+		sourceColumn: bt_mape_orders_tools
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column bt_r2_orders_tools
+		dataType: double
+		lineageTag: f4b187b3-ceec-4588-9a6f-a568bc661f26
+		summarizeBy: sum
+		sourceColumn: bt_r2_orders_tools
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column confidence_orders_tools
+		dataType: string
+		lineageTag: 1dc3e196-a549-4b28-a15a-6ee0dea9a84d
+		summarizeBy: none
+		sourceColumn: confidence_orders_tools
+
+		annotation SummarizationSetBy = Automatic
+
+	column target_churn_rate
+		dataType: double
+		lineageTag: 0aa25f37-4e5b-44fa-b6a4-32a8ed5d5531
+		summarizeBy: sum
+		sourceColumn: target_churn_rate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column target_churn_rate_low
+		dataType: double
+		lineageTag: d1cba83f-31b4-47f0-b0ee-184a69d5e445
+		summarizeBy: sum
+		sourceColumn: target_churn_rate_low
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column target_churn_rate_high
+		dataType: double
+		lineageTag: 4bfdf712-9e92-48c7-bd2a-9ffa6f1cee9a
+		summarizeBy: sum
+		sourceColumn: target_churn_rate_high
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column prophet_churn_rate
+		dataType: double
+		lineageTag: a62a43a4-1bdc-4512-a451-c14110a5c400
+		summarizeBy: sum
+		sourceColumn: prophet_churn_rate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column xgb_churn_rate
+		dataType: double
+		lineageTag: e7851e18-bf38-4dc7-a1ea-7e2d9749c0c8
+		summarizeBy: sum
+		sourceColumn: xgb_churn_rate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column bt_mape_churn_rate
+		dataType: double
+		lineageTag: e0c7d052-924a-48eb-a09e-07295f047cd1
+		summarizeBy: sum
+		sourceColumn: bt_mape_churn_rate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column bt_r2_churn_rate
+		dataType: double
+		lineageTag: de22e51a-138f-49f0-9927-fe3cfe9f2c4b
+		summarizeBy: sum
+		sourceColumn: bt_r2_churn_rate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column confidence_churn_rate
+		dataType: string
+		lineageTag: ad08854f-b9aa-4b1a-9e4d-1b603ce905fe
+		summarizeBy: none
+		sourceColumn: confidence_churn_rate
+
+		annotation SummarizationSetBy = Automatic
+
+	column target_revenue
+		dataType: double
+		lineageTag: 3630f66b-ea9c-41fa-ad0e-74d89d2a665c
+		summarizeBy: sum
+		sourceColumn: target_revenue
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column target_revenue_low
+		dataType: double
+		lineageTag: fdc986a2-10ba-42da-af15-fc00216c826c
+		summarizeBy: sum
+		sourceColumn: target_revenue_low
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column target_revenue_high
+		dataType: double
+		lineageTag: 05fb6236-b256-4512-9ba7-c91632846cf9
+		summarizeBy: sum
+		sourceColumn: target_revenue_high
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column revenue_method
+		dataType: string
+		lineageTag: 93258a33-bf07-416b-8fc4-26b98887bf1b
+		summarizeBy: none
+		sourceColumn: revenue_method
+
+		annotation SummarizationSetBy = Automatic
+
+	column bt_mape_revenue
+		dataType: double
+		lineageTag: e8a3446b-750e-40c5-ada0-9cc633ac1530
+		summarizeBy: sum
+		sourceColumn: bt_mape_revenue
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column confidence_revenue
+		dataType: string
+		lineageTag: 24f44fe7-5c97-491d-bf6e-4f3ce359041a
+		summarizeBy: none
+		sourceColumn: confidence_revenue
+
+		annotation SummarizationSetBy = Automatic
+
+	column categories_sum_check
+		dataType: double
+		lineageTag: 3c60c0b8-e7f7-4df4-a20a-38b0a5dbc620
+		summarizeBy: sum
+		sourceColumn: categories_sum_check
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column categories_vs_items_pct
+		dataType: double
+		lineageTag: 0543b47f-6049-44d4-b005-118bae85b4dd
+		summarizeBy: sum
+		sourceColumn: categories_vs_items_pct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition 'gold forecast_q1_2025' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5434", "postgres"),
+				    gold_forecast_q1_2025 = Source{[Schema="gold",Item="forecast_q1_2025"]}[Data],
+				    #"Removed Duplicates" = Table.Distinct(gold_forecast_q1_2025, {"target_active_customers_90d"})
+				in
+				    #"Removed Duplicates"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

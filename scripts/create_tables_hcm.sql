@@ -1,5 +1,6 @@
 CREATE SCHEMA IF NOT EXISTS bronze;
 
+drop table if exists bronze.olist_geolocation_dataset;
 CREATE TABLE bronze.olist_geolocation_dataset (
 
     geolocation_zip_code_prefix INT,
@@ -15,7 +16,7 @@ CREATE TABLE bronze.olist_geolocation_dataset (
 );
 
 
-
+drop table if exists bronze.olist_order_customer_dataset;
 CREATE TABLE bronze.olist_order_customer_dataset (
 
     customer_id VARCHAR(50),
@@ -30,6 +31,7 @@ CREATE TABLE bronze.olist_order_customer_dataset (
 
 );
 
+drop table if exists bronze.olist_orders_dataset;
 CREATE TABLE bronze.olist_orders_dataset (
 
     order_id VARCHAR(50),
@@ -51,7 +53,7 @@ CREATE TABLE bronze.olist_orders_dataset (
 );
 
 
-
+drop table if exists bronze.olist_order_payments_dataset;
 CREATE TABLE bronze.olist_order_payments_dataset (
 
     order_id VARCHAR(50),
@@ -67,7 +69,7 @@ CREATE TABLE bronze.olist_order_payments_dataset (
 );
 
 
-
+drop table if exists bronze.olist_order_reviews_dataset;
 CREATE TABLE bronze.olist_order_reviews_dataset (
 
     review_id VARCHAR(50),
@@ -85,7 +87,7 @@ CREATE TABLE bronze.olist_order_reviews_dataset (
     review_answer_timestamp timestamp
 
 );
-
+drop table if exists bronze.olist_products_dataset;
 CREATE TABLE bronze.olist_products_dataset (
 
     product_id VARCHAR(50),
@@ -109,7 +111,7 @@ CREATE TABLE bronze.olist_products_dataset (
 );
 
 
-
+drop table if exists bronze.olist_sellers_dataset;
 CREATE TABLE bronze.olist_sellers_dataset (
 
     seller_id VARCHAR(50),
@@ -123,7 +125,7 @@ CREATE TABLE bronze.olist_sellers_dataset (
 );
 
 
-
+drop table if exists bronze.olist_order_items_dataset;
 CREATE TABLE bronze.olist_order_items_dataset (
 
     order_id VARCHAR(50),

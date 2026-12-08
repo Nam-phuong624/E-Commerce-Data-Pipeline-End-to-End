@@ -1,0 +1,30 @@
+table dim_branch
+	lineageTag: f8ac207c-5e0b-4f29-9859-0c497c75a7b8
+
+	column branch_code
+		dataType: string
+		lineageTag: e89035c8-8199-4c7c-8247-e7b643ac1365
+		summarizeBy: none
+		sourceColumn: branch_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column branch_name
+		dataType: string
+		lineageTag: dcd23863-c8b4-43f1-b044-ffb9581a020c
+		summarizeBy: none
+		sourceColumn: branch_name
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_branch = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i45W8nD2VdJRCgnQU/B4uHuygnPG4bUKvpl5GUqxOkBJP6Ccx+EFCn4Pd8/MBAu5gISOTACL7dqal64UGwsA", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [branch_code = _t, branch_name = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"branch_code", type text}, {"branch_name", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

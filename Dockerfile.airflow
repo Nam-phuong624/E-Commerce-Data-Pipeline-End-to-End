@@ -1,0 +1,20 @@
+FROM apache/airflow:2.10.4-python3.10
+
+USER root
+RUN apt-get update -o Acquire::Check-Valid-Until=false \
+    -o Acquire::Check-Date=false \
+    && apt-get install -y gcc g++ make curl \
+    && rm -rf /var/lib/apt/lists/*
+
+USER airflow
+
+WORKDIR /app
+
+COPY requirements-airflow.txt .
+RUN pip install --no-cache-dir \
+    --constraint "https://raw.githubusercontent.com/apache/airflow/constraints-2.10.4/constraints-3.10.txt" \
+    -r requirements-airflow.txt
+
+COPY . .
+
+CMD ["airflow", "standalone"]

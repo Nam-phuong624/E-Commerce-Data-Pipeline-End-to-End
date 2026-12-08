@@ -1,0 +1,25 @@
+# Thư viện cài thêm vào image Airflow (Dockerfile.airflow).
+# Không ghim version ở đây: phiên bản được khoá bởi constraints file
+# chính thức của Airflow 2.10.4 / Python 3.10 khi build.
+
+# Xử lý dữ liệu
+pandas
+numpy
+openpyxl>=3.1.0
+
+# Kết nối Database
+psycopg2-binary
+sqlalchemy
+
+# Giả lập dữ liệu
+Faker
+
+# Machine Learning
+xgboost
+scikit-learn
+cmdstanpy==1.2.1
+prophet==1.1.5
+
+# Airflow providers
+apache-airflow-providers-postgres
+apache-airflow-providers-common-sql

@@ -1,0 +1,110 @@
+table 'gold fact_customer_segment_with_branch'
+	lineageTag: cf5c1635-c390-4b63-8ccc-550b44e2f741
+
+	measure 'Total Spend (Correct)' = ```
+			
+			VAR LastDateInPeriod = LASTDATE('silver date'[date]) 
+			-- Dùng STARTOFMONTH để đưa ngày 31/12 về ngày 01/12
+			VAR TargetSnapshotDate = STARTOFMONTH(LastDateInPeriod) 
+			
+			RETURN
+			CALCULATE(
+			    SUM('gold fact_customer_segment_with_branch'[total_spend]),
+			    'gold fact_customer_segment_with_branch'[report_month] = TargetSnapshotDate
+			)
+			```
+		lineageTag: 5db2edd3-5aaa-42fe-898c-42347178254f
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Revenue by Segment_1' =
+			
+			CALCULATE(
+			    [Total Revenue], -- Measure tính SUM(price) từ bảng fact_sales_performance
+			    KEEPFILTERS('gold fact_customer_segment_with_branch')
+			)
+		lineageTag: c3165e0c-f115-4d9f-a6bf-10fe3f98c36f
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column report_month
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 7b1758e5-3cf3-413a-89c5-49320771047b
+		summarizeBy: none
+		sourceColumn: report_month
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column customer_id
+		dataType: string
+		lineageTag: 13ecd9bc-0f1c-4526-ab4e-464a32130c9c
+		summarizeBy: none
+		sourceColumn: customer_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column total_order
+		dataType: int64
+		formatString: 0
+		lineageTag: f3b39710-08a8-43e9-b3c0-ea87f1d08bc9
+		summarizeBy: sum
+		sourceColumn: total_order
+
+		annotation SummarizationSetBy = Automatic
+
+	column total_spend
+		dataType: double
+		lineageTag: 0bd62f68-6b2f-4bec-9cd6-8c622b9eff44
+		summarizeBy: sum
+		sourceColumn: total_spend
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column segment_customer
+		dataType: string
+		lineageTag: 546cfa92-2072-407c-b61b-8a27bbcd15f9
+		summarizeBy: none
+		sourceColumn: segment_customer
+
+		annotation SummarizationSetBy = Automatic
+
+	column created_at
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 1097ff44-3591-4cc7-8389-11f7fec6c3c3
+		summarizeBy: none
+		sourceColumn: created_at
+
+		variation Variation
+			isDefault
+			relationship: bd9f57fd-6870-4102-91ac-54071bda544e
+			defaultHierarchy: LocalDateTable_ecd6d457-a66e-4ae6-bdee-9998b406cad0.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column branch_code
+		dataType: string
+		lineageTag: 27c43d31-7b0d-4c1f-919d-a9774877752c
+		summarizeBy: none
+		sourceColumn: branch_code
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'gold fact_customer_segment_with_branch' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5434", "postgres"),
+				    gold_fact_customer_segment_with_branch = Source{[Schema="gold",Item="fact_customer_segment_with_branch"]}[Data]
+				in
+				    gold_fact_customer_segment_with_branch
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

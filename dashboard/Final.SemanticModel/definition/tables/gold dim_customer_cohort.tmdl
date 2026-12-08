@@ -1,0 +1,316 @@
+table 'gold dim_customer_cohort'
+	lineageTag: aee0b61b-9043-42d0-a875-ac928ceb058d
+
+	measure 'Active Customers' = CALCULATE(DISTINCTCOUNT('gold fact_sales_performance'[customer_id]), 'gold fact_sales_performance'[order_status] <> "Canceled")
+		formatString: #,0
+		displayFolder: Customer Analytics
+		lineageTag: f1cc33cf-2083-4c73-9ca6-1e42f654c366
+
+	measure 'Returning Customers (Period)' = MAX(0, [Active Customers] - [Total Customer New])
+		formatString: #,0
+		displayFolder: Customer Analytics
+		lineageTag: 4a41bf7a-e337-4bff-9425-6c5f81073587
+
+	measure 'Total Orders (Distinct)' = CALCULATE(DISTINCTCOUNT('gold fact_sales_performance'[order_id]), 'gold fact_sales_performance'[order_status] <> "Canceled")
+		formatString: #,0
+		displayFolder: Customer Analytics
+		lineageTag: 0ab89388-bd8e-4033-a9d1-8759ed99b28e
+
+	measure 'Orders per Customer' = DIVIDE([Total Orders (Distinct)], [Active Customers])
+		formatString: 0.00
+		displayFolder: Customer Analytics
+		lineageTag: b2dc1991-6b6e-41c5-89b5-fef2d7dc8af8
+
+	measure 'Revenue per Customer' = DIVIDE([Total Revenue], [Active Customers])
+		formatString: #,0
+		displayFolder: Customer Analytics
+		lineageTag: 32bb3531-c568-4c40-b291-d1ee83318c1e
+
+	measure 'Repeat Purchase Rate' =
+			VAR _repeat =
+			    COUNTROWS(
+			        FILTER(
+			            VALUES('gold fact_sales_performance'[customer_id]),
+			            CALCULATE(DISTINCTCOUNT('gold fact_sales_performance'[order_id]), 'gold fact_sales_performance'[order_status] <> "Canceled") >= 2
+			        )
+			    )
+			RETURN DIVIDE(_repeat, [Active Customers])
+		formatString: 0.0%
+		displayFolder: Customer Analytics
+		lineageTag: 77fc72d9-e49c-46d0-8e82-38e8d11aa272
+
+	measure 'Customer Share %' = DIVIDE([Active Customers], CALCULATE([Active Customers], REMOVEFILTERS('gold dim_customer_cohort')))
+		formatString: 0.0%
+		displayFolder: Customer Analytics
+		lineageTag: 2c09deff-5f7c-4410-8ffc-d10e1c31b34b
+
+	measure 'Revenue Share %' = DIVIDE([Total Revenue], CALCULATE([Total Revenue], REMOVEFILTERS('gold dim_customer_cohort')))
+		formatString: 0.0%
+		displayFolder: Customer Analytics
+		lineageTag: 9292cc04-c7e2-4018-97cb-eeadd07b49cf
+
+	measure 'Avg Value Score' = CALCULATE(AVERAGE('gold dim_customer_cohort'[value_score]), 'gold fact_sales_performance')
+		formatString: 0.0
+		displayFolder: Customer Analytics
+		lineageTag: 84de9d0c-40c2-4db8-90b0-9d832eb12489
+
+	measure 'Revenue at Risk' = CALCULATE([Total Revenue], 'gold dim_customer_cohort'[rfm_segment] IN {"At Risk", "Hibernating"})
+		formatString: #,0
+		displayFolder: Customer Analytics
+		lineageTag: ca5c0b73-22ec-42f6-a4e2-3e3baba0db52
+
+	measure 'Customers at Risk' = CALCULATE([Active Customers], 'gold dim_customer_cohort'[rfm_segment] IN {"At Risk", "Hibernating"})
+		formatString: #,0
+		displayFolder: Customer Analytics
+		lineageTag: 4dc53bb3-c687-4ddc-ae4b-8b40dd8674d8
+
+	measure 'Churn Rate (90d no purchase)' =
+			DIVIDE(
+			    CALCULATE(COUNTROWS('gold dim_customer_cohort'), 'gold dim_customer_cohort'[recency_days] > 90),
+			    CALCULATE(COUNTROWS('gold dim_customer_cohort'), NOT ISBLANK('gold dim_customer_cohort'[recency_days]))
+			)
+		formatString: 0.0%
+		displayFolder: Customer Analytics
+		lineageTag: baadd4b3-91df-42de-b857-678c1c460da4
+
+	measure 'Category Penetration %' =
+			-- % khách hàng của nhóm đã từng mua danh mục -> thấp = cơ hội bán chéo
+			DIVIDE([Active Customers], CALCULATE([Active Customers], REMOVEFILTERS('gold fact_customer_satisfaction'[product_category_name])))
+		formatString: 0.0%
+		displayFolder: Customer Analytics
+		lineageTag: c4ada2ef-65fe-4f04-957d-81ee0fdf87af
+
+	measure 'Retention M1 %' =
+			VAR _maxAct = CALCULATE(MAX('gold fact_cohort_analysis'[activity_month]), REMOVEFILTERS())
+			VAR _eligible =
+			    FILTER(
+			        CALCULATETABLE(VALUES('gold fact_cohort_analysis'[cohort_month]), REMOVEFILTERS('silver date')),
+			        'gold fact_cohort_analysis'[cohort_month] <= EDATE(_maxAct, -1)
+			    )
+			VAR _base = CALCULATE(DISTINCTCOUNT('gold fact_cohort_analysis'[customer_id]), 'gold fact_cohort_analysis'[month_number] = 0, REMOVEFILTERS('silver date'), KEEPFILTERS(_eligible))
+			VAR _kept = CALCULATE(DISTINCTCOUNT('gold fact_cohort_analysis'[customer_id]), 'gold fact_cohort_analysis'[month_number] = 1, REMOVEFILTERS('silver date'), KEEPFILTERS(_eligible))
+			RETURN DIVIDE(_kept, _base)
+		formatString: 0.0%
+		displayFolder: Customer Analytics
+		lineageTag: 427b4dff-15c9-4dff-aa67-91e8089cec36
+
+	measure 'Retention M3 %' =
+			VAR _maxAct = CALCULATE(MAX('gold fact_cohort_analysis'[activity_month]), REMOVEFILTERS())
+			VAR _eligible =
+			    FILTER(
+			        CALCULATETABLE(VALUES('gold fact_cohort_analysis'[cohort_month]), REMOVEFILTERS('silver date')),
+			        'gold fact_cohort_analysis'[cohort_month] <= EDATE(_maxAct, -3)
+			    )
+			VAR _base = CALCULATE(DISTINCTCOUNT('gold fact_cohort_analysis'[customer_id]), 'gold fact_cohort_analysis'[month_number] = 0, REMOVEFILTERS('silver date'), KEEPFILTERS(_eligible))
+			VAR _kept = CALCULATE(DISTINCTCOUNT('gold fact_cohort_analysis'[customer_id]), 'gold fact_cohort_analysis'[month_number] = 3, REMOVEFILTERS('silver date'), KEEPFILTERS(_eligible))
+			RETURN DIVIDE(_kept, _base)
+		formatString: 0.0%
+		displayFolder: Customer Analytics
+		lineageTag: e9f9b947-425d-4e5d-a3d1-b736f8f8628e
+
+	measure 'Retention M6 %' =
+			VAR _maxAct = CALCULATE(MAX('gold fact_cohort_analysis'[activity_month]), REMOVEFILTERS())
+			VAR _eligible =
+			    FILTER(
+			        CALCULATETABLE(VALUES('gold fact_cohort_analysis'[cohort_month]), REMOVEFILTERS('silver date')),
+			        'gold fact_cohort_analysis'[cohort_month] <= EDATE(_maxAct, -6)
+			    )
+			VAR _base = CALCULATE(DISTINCTCOUNT('gold fact_cohort_analysis'[customer_id]), 'gold fact_cohort_analysis'[month_number] = 0, REMOVEFILTERS('silver date'), KEEPFILTERS(_eligible))
+			VAR _kept = CALCULATE(DISTINCTCOUNT('gold fact_cohort_analysis'[customer_id]), 'gold fact_cohort_analysis'[month_number] = 6, REMOVEFILTERS('silver date'), KEEPFILTERS(_eligible))
+			RETURN DIVIDE(_kept, _base)
+		formatString: 0.0%
+		displayFolder: Customer Analytics
+		lineageTag: 9688bbce-b248-41c2-853d-9674eea18d2a
+
+	measure 'Cohort Size' = CALCULATE(DISTINCTCOUNT('gold fact_cohort_analysis'[customer_id]), 'gold fact_cohort_analysis'[month_number] = 0)
+		formatString: #,0
+		displayFolder: Customer Analytics
+		lineageTag: 0986681a-b0ea-4650-b326-5264b9d3e5ae
+
+	measure 'Recommended Action' = SELECTEDVALUE('gold dim_customer_cohort'[recommended_action])
+		displayFolder: Customer Analytics
+		lineageTag: 029788fb-9dc9-4be9-b88f-a12ad07b66f8
+
+	column customer_id
+		dataType: string
+		isKey
+		lineageTag: 17b2452e-7f81-4c03-9613-a862f3d66205
+		summarizeBy: none
+		sourceColumn: customer_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column cohort_month
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 784e2e21-6af9-4acd-af06-ba5e92f7b5cf
+		summarizeBy: none
+		sourceColumn: cohort_month
+
+		variation Variation
+			isDefault
+			relationship: d8728b23-eaf1-4d4d-a5e5-e958ecf67920
+			defaultHierarchy: LocalDateTable_12e33d02-323e-4c45-b38e-6cdd139c11a6.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column last_purchase_date = CALCULATE(MAX('gold fact_sales_performance'[order_purchase_date]), 'gold fact_sales_performance'[order_status] <> "Canceled")
+		dataType: dateTime
+		formatString: Short Date
+		displayFolder: RFM Scoring
+		lineageTag: 23123a5b-2576-4913-91d7-8bb50ff604a7
+		summarizeBy: none
+
+	column recency_days =
+			VAR _last = 'gold dim_customer_cohort'[last_purchase_date]
+			VAR _snapshot = MAX('gold fact_sales_performance'[order_purchase_date])
+			RETURN IF(ISBLANK(_last), BLANK(), DATEDIFF(_last, _snapshot, DAY))
+		dataType: int64
+		formatString: 0
+		displayFolder: RFM Scoring
+		lineageTag: 0e341fb5-c543-4f77-90a6-24fadea0c6bf
+		summarizeBy: none
+
+	column frequency_orders = CALCULATE(DISTINCTCOUNT('gold fact_sales_performance'[order_id]), 'gold fact_sales_performance'[order_status] <> "Canceled")
+		dataType: int64
+		formatString: 0
+		displayFolder: RFM Scoring
+		lineageTag: d7d92776-6ab9-4689-b4e8-d3985eb47b6e
+		summarizeBy: none
+
+	column monetary_value = CALCULATE(SUM('gold fact_sales_performance'[price]), 'gold fact_sales_performance'[order_status] <> "Canceled")
+		dataType: double
+		formatString: #,0
+		displayFolder: RFM Scoring
+		lineageTag: 6fa72120-fef1-446b-9ccf-c38816bcdf3c
+		summarizeBy: none
+
+	column r_score =
+			VAR x = 'gold dim_customer_cohort'[recency_days]
+			RETURN IF(ISBLANK(x), BLANK(),
+			    5 - INT(x > MAX('RFM Thresholds'[R_P20])) - INT(x > MAX('RFM Thresholds'[R_P40])) - INT(x > MAX('RFM Thresholds'[R_P60])) - INT(x > MAX('RFM Thresholds'[R_P80])))
+		dataType: int64
+		formatString: 0
+		displayFolder: RFM Scoring
+		lineageTag: dfb90a57-a3d2-4341-ab2e-898f6a54f199
+		summarizeBy: none
+
+	column f_score =
+			VAR x = 'gold dim_customer_cohort'[frequency_orders]
+			RETURN IF(ISBLANK(x), BLANK(),
+			    1 + INT(x > MAX('RFM Thresholds'[F_P20])) + INT(x > MAX('RFM Thresholds'[F_P40])) + INT(x > MAX('RFM Thresholds'[F_P60])) + INT(x > MAX('RFM Thresholds'[F_P80])))
+		dataType: int64
+		formatString: 0
+		displayFolder: RFM Scoring
+		lineageTag: f7eb947f-7c17-48ff-b251-976ea54defe7
+		summarizeBy: none
+
+	column m_score =
+			VAR x = 'gold dim_customer_cohort'[monetary_value]
+			RETURN IF(ISBLANK(x), BLANK(),
+			    1 + INT(x > MAX('RFM Thresholds'[M_P20])) + INT(x > MAX('RFM Thresholds'[M_P40])) + INT(x > MAX('RFM Thresholds'[M_P60])) + INT(x > MAX('RFM Thresholds'[M_P80])))
+		dataType: int64
+		formatString: 0
+		displayFolder: RFM Scoring
+		lineageTag: ce3d9d69-7e3e-43f2-9713-04c5147ce0d3
+		summarizeBy: none
+
+	column rfm_code = IF(ISBLANK('gold dim_customer_cohort'[r_score]), BLANK(), 'gold dim_customer_cohort'[r_score] & 'gold dim_customer_cohort'[f_score] & 'gold dim_customer_cohort'[m_score])
+		dataType: string
+		displayFolder: RFM Scoring
+		lineageTag: 54b0fb21-abe0-4a2d-9af5-d95c58602ece
+		summarizeBy: none
+
+	column value_score =
+			-- Điểm giá trị khách hàng 0-100: trọng số R 35%, F 30%, M 35%
+			IF(ISBLANK('gold dim_customer_cohort'[r_score]), BLANK(),
+			    ROUND(((0.35 * 'gold dim_customer_cohort'[r_score] + 0.30 * 'gold dim_customer_cohort'[f_score] + 0.35 * 'gold dim_customer_cohort'[m_score]) - 1) / 4 * 100, 0))
+		dataType: double
+		formatString: 0
+		displayFolder: RFM Scoring
+		lineageTag: 6f8f0215-515e-400f-8d7b-63741de0f949
+		summarizeBy: none
+
+	column segment_order =
+			VAR r = 'gold dim_customer_cohort'[r_score]
+			VAR fm = ('gold dim_customer_cohort'[f_score] + 'gold dim_customer_cohort'[m_score]) / 2
+			RETURN SWITCH(TRUE(),
+			    ISBLANK(r), 7,
+			    r >= 4 && fm >= 4, 1,
+			    r >= 3 && fm >= 3, 2,
+			    r >= 4, 3,
+			    r = 3, 4,
+			    fm >= 3, 5,
+			    6)
+		dataType: int64
+		formatString: 0
+		displayFolder: RFM Scoring
+		lineageTag: 53614eba-2094-448b-9967-96c7ee6bbd1d
+		summarizeBy: none
+
+	column rfm_segment =
+			SWITCH('gold dim_customer_cohort'[segment_order],
+			    1, "Champions",
+			    2, "Loyal",
+			    3, "New / Promising",
+			    4, "Need Attention",
+			    5, "At Risk",
+			    6, "Hibernating",
+			    "No Purchase")
+		dataType: string
+		displayFolder: RFM Scoring
+		lineageTag: 111129e3-71ab-4d5e-afe4-c4bbdf850a96
+		summarizeBy: none
+		sortByColumn: segment_order
+
+	column recommended_action =
+			SWITCH('gold dim_customer_cohort'[segment_order],
+			    1, "Upsell - sản phẩm giá trị cao",
+			    2, "Cross-sell - danh mục chưa mua",
+			    3, "Nurture - kích hoạt đơn tiếp theo",
+			    4, "Ưu đãi cá nhân hóa",
+			    5, "Win-back - CSKH chủ động",
+			    6, "Re-activate chi phí thấp",
+			    "Không áp dụng")
+		dataType: string
+		displayFolder: RFM Scoring
+		lineageTag: 590d078e-b118-416b-a193-259324c0e721
+		summarizeBy: none
+		sortByColumn: segment_order
+
+	column tier_order =
+			VAR s = 'gold dim_customer_cohort'[value_score]
+			RETURN SWITCH(TRUE(), ISBLANK(s), 5, s >= 80, 1, s >= 60, 2, s >= 40, 3, 4)
+		dataType: int64
+		formatString: 0
+		displayFolder: RFM Scoring
+		lineageTag: 42011a0e-e5fe-4e5c-997c-b260afc749cb
+		summarizeBy: none
+
+	column customer_tier = SWITCH('gold dim_customer_cohort'[tier_order], 1, "Diamond", 2, "Gold", 3, "Silver", 4, "Bronze", "N/A")
+		dataType: string
+		displayFolder: RFM Scoring
+		lineageTag: dcdfcc67-ca93-493a-8f9a-35187baead6b
+		summarizeBy: none
+		sortByColumn: tier_order
+
+	column cohort_year = YEAR('gold dim_customer_cohort'[cohort_month])
+		dataType: int64
+		formatString: 0
+		displayFolder: RFM Scoring
+		lineageTag: 309191fc-ba2e-4d58-9895-18e25e0a6ea1
+		summarizeBy: none
+
+	partition 'gold dim_customer_cohort' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5434", "postgres"),
+				    gold_dim_customer_cohort = Source{[Schema="gold",Item="dim_customer_cohort"]}[Data]
+				in
+				    gold_dim_customer_cohort
+
+	annotation PBI_ResultType = Table
+

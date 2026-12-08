@@ -1,0 +1,385 @@
+table 'gold fact_marketing_performance'
+	lineageTag: 356d7ba9-ea2c-4aab-8abb-932adbe17444
+
+	measure 'Total Marketing Cost' = SUM('gold fact_marketing_performance'[marketing_cost])
+		lineageTag: ca5532e9-c6c4-441b-b055-ecc7b344336c
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Average CAC' = DIVIDE([Total Marketing Cost], [Total Customer New])
+		lineageTag: b6a083ea-8a5c-472a-aae0-3ba6c48d3601
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'LTV / CAC' = DIVIDE([LTV], [Average CAC])
+		lineageTag: 95a13a7a-ae33-4230-b0c1-363c0f70fb1a
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure ROI_Dax = DIVIDE((SUM('gold fact_marketing_performance'[total_revenue]) - SUM('gold fact_marketing_performance'[marketing_cost])), SUM('gold fact_marketing_performance'[marketing_cost]))
+		lineageTag: 8d83f878-192a-4480-ac42-69908b8c97ba
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Gauge Color ltv/cac' =
+			
+			VAR current_value = [LTV / CAC]
+			RETURN
+			    SWITCH(TRUE(),
+			        current_value < 1, "#FF0000",
+			        current_value <= 2.0, "FFFF00",
+			        "#00FF00")
+		lineageTag: 188d1d51-f82a-44fb-9647-a0583755c809
+
+	measure total_cost = ```
+			SUM('gold fact_marketing_performance'[cost_email]) + SUM('gold fact_marketing_performance'[cost_influencer]) + SUM('gold fact_marketing_performance'[cost_offline]) + SUM('gold fact_marketing_performance'[cost_search_ads]) + SUM('gold fact_marketing_performance'[cost_social_media]) 
+			```
+		lineageTag: 08424ccb-a101-4ce0-a770-3d11c8f9be5b
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'total_cost 1' = SUM('gold fact_marketing_performance'[marketing_cost])
+		lineageTag: 4938b2af-c660-4e0b-9218-6d3c34bc119c
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'ROI LY' =
+			CALCULATE(
+			     [ROI_Dax],
+			     DATEADD('silver date'[date], -1, YEAR))
+		lineageTag: 491a222e-bbb3-47dd-ab1f-b5ca7f1817ea
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Average CAC LY' =
+			CALCULATE(
+			    [Average CAC],
+			    DATEADD('silver date'[date], -1, YEAR))
+		lineageTag: 6c1047b5-99fb-42a1-958d-7e6074f857c4
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'CAC Trend Icon' =
+			
+			VAR _Delta = [Average CAC] - [Average CAC LY]
+			RETURN
+			IF(_Delta > 0, "▲", "▼")
+		lineageTag: b06e703f-3168-47f3-9d9e-459de5eac091
+
+	measure 'KPI Color' =
+			
+			CALCULATE(
+			    SELECTEDMEASURE(), -- Nó sẽ lấy giá trị của bất kỳ Measure nào bạn đang dùng
+			    'Calculation group'[Calculation group column] = "Trend Color"
+			)
+		lineageTag: fd093c9c-4ab0-4925-b9a6-f07489791656
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'CAC Change' = ABS([Average CAC] - [Average CAC LY])
+		lineageTag: 72b5f873-a261-4b55-abed-1b31b78c2fa3
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'CAC Trend Color' =
+			
+			IF([Average CAC] >= [Average CAC LY], "#00B050", "#FF0000") // Xanh lá nếu tăng, Đỏ nếu giảm
+		lineageTag: 60b533c1-3046-42e2-a48f-c5d05fd1c0d2
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'CAC Variance Label' =
+			
+			VAR CurrentNew = [Average CAC]
+			VAR LastYearNew = [Average CAC LY]
+			VAR Diff = DIVIDE((CurrentNew - LastYearNew), LastYearNew) * 100
+			VAR Arrow = IF(Diff > 0, UNICHAR(9650), UNICHAR(9660)) -- ▲ hoặc ▼
+			
+			RETURN
+			    Arrow & " " & FORMAT(ABS(Diff), "#,##0") & " % "& " Last Year"
+		lineageTag: 53e8a06e-d35f-41b7-ad43-b1ceed482f72
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'ROI Variance Label' =
+			
+			VAR CurrentNew = [ROI_Dax]
+			VAR LastYearNew = [ROI LY]
+			VAR Diff = DIVIDE((CurrentNew - LastYearNew), LastYearNew) * 100
+			VAR Arrow = IF(Diff > 0, UNICHAR(9650), UNICHAR(9660)) -- ▲ hoặc ▼
+			
+			RETURN
+			    Arrow & " " & FORMAT(ABS(Diff), "#,##0.00") & " % "& " Last Year"
+		formatString: 0.00
+		lineageTag: 86cc0a59-6c59-4144-b4a1-4d06ddf115d9
+
+	measure 'ROI Trend Color' =
+			
+			IF([ROI_Dax] >= [ROI LY], "#00B050", "#FF0000") // Xanh lá nếu tăng, Đỏ nếu giảm
+		lineageTag: 4701f337-b8d4-4c06-a85a-2ce58f9f957e
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'LTV / CAC LY' =
+			CALCULATE(
+			    [LTV / CAC],
+			    DATEADD('silver date'[date], -1, YEAR))
+		lineageTag: 5a1c084e-7334-4252-a8fb-e3fd8038f62e
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'LTV /CAC Variance Label' =
+			
+			VAR CurrentNew = [LTV / CAC]
+			VAR LastYearNew = [LTV / CAC LY]
+			VAR Diff = DIVIDE((CurrentNew - LastYearNew), LastYearNew) * 100
+			VAR Arrow = IF(Diff > 0, UNICHAR(9650), UNICHAR(9660)) -- ▲ hoặc ▼
+			
+			RETURN
+			    Arrow & " " & FORMAT(ABS(Diff), "#,##0") & " % "& " Last Year"
+		lineageTag: de3cfbc1-18d6-4eaa-ab8a-b2217884bf11
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'LTV /CAC Trend Color' =
+			
+			IF([LTV / CAC] >=[LTV / CAC LY], "#00B050", "#FF0000") // Xanh lá nếu tăng, Đỏ nếu giảm
+		lineageTag: 3351c2f3-5990-4c10-91a1-a2190513f4db
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Cost - Social Media' = SUM('gold fact_marketing_performance'[cost_social_media])
+		formatString: #,0
+		displayFolder: Channel Cost
+		lineageTag: 6fcc29df-339c-4e81-a861-55e05e995636
+
+	measure 'Cost - Search Ads' = SUM('gold fact_marketing_performance'[cost_search_ads])
+		formatString: #,0
+		displayFolder: Channel Cost
+		lineageTag: c156f3ee-cf69-43a7-8464-5add7cd45af3
+
+	measure 'Cost - Email' = SUM('gold fact_marketing_performance'[cost_email])
+		formatString: #,0
+		displayFolder: Channel Cost
+		lineageTag: 50e12d82-4846-425e-8396-9c2fdf1f5815
+
+	measure 'Cost - Influencer' = SUM('gold fact_marketing_performance'[cost_influencer])
+		formatString: #,0
+		displayFolder: Channel Cost
+		lineageTag: 0a06d2a2-f5eb-4fd8-b2d3-cb394d5f4c24
+
+	measure 'Cost - Offline' = SUM('gold fact_marketing_performance'[cost_offline])
+		formatString: #,0
+		displayFolder: Channel Cost
+		lineageTag: 4c20b2b4-aa71-481d-9853-3699a3a4428c
+
+	column date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 1ce3a253-500a-45d4-ab96-68b660fba1d4
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column year
+		dataType: int64
+		formatString: 0
+		lineageTag: 22c98fa2-0590-4fe4-bfa0-510a4e5b1cd4
+		summarizeBy: sum
+		sourceColumn: year
+
+		annotation SummarizationSetBy = Automatic
+
+	column month
+		dataType: int64
+		formatString: 0
+		lineageTag: a63e3553-9f0c-4416-8b0b-31d36aa3a4e8
+		summarizeBy: sum
+		sourceColumn: month
+
+		annotation SummarizationSetBy = Automatic
+
+	column month_year
+		dataType: string
+		lineageTag: cc1d4cb7-3660-45b1-861b-eb58977b1e58
+		summarizeBy: none
+		sourceColumn: month_year
+
+		annotation SummarizationSetBy = Automatic
+
+	column branch_code
+		dataType: string
+		lineageTag: b7666189-ce31-49fa-800a-0faffa607262
+		summarizeBy: none
+		sourceColumn: branch_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column marketing_cost
+		dataType: double
+		lineageTag: 15cb5225-d75e-4732-bc26-c7d82fe0b35a
+		summarizeBy: sum
+		sourceColumn: marketing_cost
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column cost_social_media
+		dataType: double
+		lineageTag: dad3f9e9-5970-48c5-a06c-d25e88d41e91
+		summarizeBy: sum
+		sourceColumn: cost_social_media
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column cost_search_ads
+		dataType: double
+		lineageTag: 1000f819-9fae-47c8-a258-8f17d15f6175
+		summarizeBy: sum
+		sourceColumn: cost_search_ads
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column cost_email
+		dataType: double
+		lineageTag: 533efc46-c1e2-4bcc-8228-cbc53b21dd10
+		summarizeBy: sum
+		sourceColumn: cost_email
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column cost_influencer
+		dataType: double
+		lineageTag: b3c2ab2d-a050-49c0-8f1b-ac1a576b319f
+		summarizeBy: sum
+		sourceColumn: cost_influencer
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column cost_offline
+		dataType: double
+		lineageTag: 0f94ce4c-0803-4b8b-935a-691e8d893ae9
+		summarizeBy: sum
+		sourceColumn: cost_offline
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column season_factor
+		dataType: double
+		lineageTag: 1abf3023-3192-452f-95ae-80c220fb61f6
+		summarizeBy: sum
+		sourceColumn: season_factor
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column total_orders
+		dataType: int64
+		formatString: 0
+		lineageTag: 4164f79c-30be-4939-bf37-fbfa64ed3153
+		summarizeBy: sum
+		sourceColumn: total_orders
+
+		annotation SummarizationSetBy = Automatic
+
+	column total_customers
+		dataType: int64
+		formatString: 0
+		lineageTag: 45bebed2-6ef0-429a-a1d8-d6d4a31b1b22
+		summarizeBy: sum
+		sourceColumn: total_customers
+
+		annotation SummarizationSetBy = Automatic
+
+	column total_revenue
+		dataType: double
+		lineageTag: ef9c07a1-e0cb-4b41-be4e-9f87408ab294
+		summarizeBy: sum
+		sourceColumn: total_revenue
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column roi
+		dataType: double
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: c8c70a6e-612e-460f-952f-3c90f2584e31
+		summarizeBy: sum
+		sourceColumn: roi
+
+		annotation SummarizationSetBy = Automatic
+
+	column revenue_per_cost
+		dataType: double
+		lineageTag: bdef0684-0ee9-49b3-b0c1-9f4a155d2bc4
+		summarizeBy: sum
+		sourceColumn: revenue_per_cost
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column cac
+		dataType: double
+		formatString: 0
+		lineageTag: b181829f-2689-4235-8bbb-1b8840cf01d2
+		summarizeBy: sum
+		sourceColumn: cac
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	column cpa
+		dataType: double
+		lineageTag: 11ed8c67-8643-494b-b43d-608b6b2c8ee0
+		summarizeBy: sum
+		sourceColumn: cpa
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column created_at
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 9f373e0f-ec56-4d90-b67e-a1cc99886d2e
+		summarizeBy: none
+		sourceColumn: created_at
+
+		variation Variation
+			isDefault
+			relationship: dd34d0b1-3d65-48d3-a1c1-51d59a01df1a
+			defaultHierarchy: LocalDateTable_fbde629e-0d81-45ca-a7a0-9ff31324bd37.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'gold fact_marketing_performance' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5434", "postgres"),
+				    gold_fact_marketing_performance = Source{[Schema="gold",Item="fact_marketing_performance"]}[Data]
+				in
+				    gold_fact_marketing_performance
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

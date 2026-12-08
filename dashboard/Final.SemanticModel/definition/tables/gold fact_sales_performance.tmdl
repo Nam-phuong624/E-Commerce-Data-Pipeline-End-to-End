@@ -1,0 +1,595 @@
+table 'gold fact_sales_performance'
+	lineageTag: cf89a904-6115-4bd0-b6a0-c03dca395334
+
+	measure 'Returned Rate' = ```
+			
+			VAR ReturnedOrders = 
+			    CALCULATE(
+			        COUNTA('gold fact_sales_performance'[order_id]), 
+			        'gold fact_sales_performance'[order_status] = "Returned"
+			    )
+			RETURN 
+			    DIVIDE(ReturnedOrders, [Total Order], 0)
+			```
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 5056cb13-33f7-4e33-b2fc-5de69d78d21f
+
+	measure 'Total Order' = ```
+			
+			CALCULATE(
+			    COUNTA('gold fact_sales_performance'[order_id]), 
+			    'gold fact_sales_performance'[order_status] <> "Canceled"
+			)
+			```
+		formatString: 0
+		lineageTag: 97d575af-9014-42ce-b92f-b0bafc136832
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure 'Pct Order Success' = ```
+			DIVIDE(CALCULATE(COUNTA('gold fact_sales_performance'[order_id]), 'gold fact_sales_performance'[order_status] = "Delivered"), COUNTA('gold fact_sales_performance'[order_id])) 
+			```
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 2d77f3d7-0f25-427a-bc70-2f5bb8506805
+
+	measure 'Cancelation Rate' = DIVIDE(CALCULATE(COUNT('gold fact_sales_performance'[order_id]), 'gold fact_sales_performance'[order_status] = "Canceled" ), COUNT('gold fact_sales_performance'[order_id]))
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 6d869b62-709e-46cb-aa53-eaa823c145ca
+
+	measure 'Total Revenue' = ```
+			
+			CALCULATE(
+			    SUM('gold fact_sales_performance'[price]), 
+			    'gold fact_sales_performance'[order_status] <> "Canceled"
+			)
+			```
+		formatString: 0
+		lineageTag: 3ada00a0-0364-4cbf-b7fc-714ddab5a7b2
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure 'Last Year Revenue' = ```
+			CALCULATE([Total Revenue], DATEADD('silver date'[date], - 1, YEAR)) 
+			```
+		lineageTag: 42397700-c598-4e03-bd56-afacff1f19c5
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Revenue Trend Color' =
+			
+			IF([Total Revenue] >= [Last Year Revenue], "#00B050", "#FF0000") // Xanh lá nếu tăng, Đỏ nếu giảm
+		lineageTag: 991800f2-bcac-4182-9394-1ad4d46318c9
+
+	measure 'Revenue Trend Icon' =
+			
+			VAR _Delta = [Total Revenue] - [Last Year Revenue]
+			RETURN
+			IF(_Delta > 0, "▲", "▼")
+		lineageTag: 6b91eb9d-dd0b-4d1f-bacd-ffb58b6f7fb9
+
+	measure 'Revenue Change' = [Total Revenue] - [Last Year Revenue]
+		lineageTag: 5590d01e-ac1b-4687-a7f4-4b63c16d51d8
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Retention Rate %' =
+			
+			DIVIDE([Returning Customers], [Cumulative Unique Customers], 0)
+		lineageTag: 03784f99-6654-4b27-b3c9-e879aa42bf96
+
+	measure AOV = ```
+			DIVIDE([Total Revenue], [Total Order]) 
+			```
+		lineageTag: 7b661f11-aae4-4ffd-982b-bd6861f0db99
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure LTV = ```
+			[AOV] * [Purchase Frequency] 
+			```
+		formatString: 0.00
+		lineageTag: ec8884ea-11d9-4ee2-bb83-6ea2704b6181
+
+	measure 'Purchase Frequency' = DIVIDE(COUNTA('gold fact_sales_performance'[order_id]), DISTINCTCOUNT('gold fact_sales_performance'[customer_id]))
+		lineageTag: 1c81cf10-4d80-4766-b8e3-e48769af698a
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Cumulative Unique Customers' =
+			
+			
+			VAR CurrentDate = MAX('silver date'[date])
+			
+			RETURN
+			
+			CALCULATE(
+			
+			    DISTINCTCOUNT('gold fact_sales_performance'[customer_id]),
+			
+			    FILTER(
+			
+			        ALL('silver date'),
+			
+			        'silver date'[date] <= CurrentDate
+			
+			    )
+			
+			)
+		formatString: 0
+		lineageTag: cb991c40-84e3-404b-b03c-4576a4d22368
+
+	measure 'Returning Customers' = ```
+			
+			VAR CurrentMonth = SELECTEDVALUE('silver date'[month])
+			VAR CurrentYear = SELECTEDVALUE('silver date'[year])
+			RETURN
+			COUNTROWS(
+			    INTERSECT(
+			        -- Tập khách hàng mua tháng này
+			        CALCULATETABLE(
+			            DISTINCT('gold fact_sales_performance'[customer_id])
+			        ),
+			        -- Tập khách hàng đã mua trong quá khứ (trước tháng này)
+			        CALCULATETABLE(
+			            DISTINCT('gold fact_sales_performance'[customer_id]),
+			            FILTER(
+			                ALL('silver date'),
+			                'silver date'[year] < CurrentYear || 
+			                ('silver date'[year] = CurrentYear && 'silver date'[month] < CurrentMonth)
+			            )
+			        )
+			    )
+			)
+			```
+		formatString: 0
+		lineageTag: 09338b2b-118d-435f-9c3b-79cea51e74f5
+
+	measure 'Cumulative LTV' = ```
+			
+			-- 1. Lấy "tháng tuổi" hiện tại từ bảng Fact Cohort Analysis
+			VAR v_MonthAge = SELECTEDVALUE('gold fact_cohort_analysis'[month_number])
+			
+			-- 2. Tính doanh thu cộng dồn (Lấy từ bảng Sales nối qua bảng Fact Cohort)
+			VAR v_CumulativeRev = 
+			    CALCULATE(
+			        SUM('gold fact_sales_performance'[price]),
+			        FILTER(
+			            ALLSELECTED('gold fact_cohort_analysis'),
+			            'gold fact_cohort_analysis'[month_number] <= v_MonthAge
+			        )
+			    )
+			
+			-- 3. Tính tổng số khách hàng của Cohort (Lấy từ bảng Dim Customer Cohort)
+			VAR v_CohortSize = 
+			    CALCULATE(
+			        DISTINCTCOUNT('gold dim_customer_cohort'[customer_id]),
+			        ALLEXCEPT('gold dim_customer_cohort', 'gold dim_customer_cohort'[cohort_month])
+			    )
+			
+			-- 4. Trả về kết quả
+			RETURN 
+			    IF(
+			        ISBLANK(v_MonthAge), 
+			        BLANK(), 
+			        DIVIDE(v_CumulativeRev, v_CohortSize, 0)
+			    )
+			```
+		lineageTag: 1fdd00ae-32d4-493e-9a0f-3f8a9c84e70f
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'LTV LY' =
+			CALCULATE(
+			    [LTV],
+			    DATEADD('silver date'[date], -1, YEAR)
+			)
+		lineageTag: 071b712b-0e0a-4686-8f41-3b9fe5fd94d3
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'LTV Variance Label' =
+			
+			VAR CurrentNew =[LTV]
+			VAR LastYearNew = [LTV LY]
+			VAR Diff = DIVIDE((CurrentNew - LastYearNew), LastYearNew) * 100
+			VAR Arrow = IF(Diff > 0, UNICHAR(9650), UNICHAR(9660)) -- ▲ hoặc ▼
+			
+			RETURN
+			    Arrow & " " & FORMAT(ABS(Diff), "#,##0") & " % "& " Last Year"
+		lineageTag: e636467b-31bc-43e5-bbc5-ce852484d1b8
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'LTV Trend Color' =
+			
+			IF([LTV] >= [LTV LY], "#00B050", "#FF0000") // Xanh lá nếu tăng, Đỏ nếu giảm
+		lineageTag: d3006215-3882-45b8-83ff-af74158d6d34
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'LTV Trend Icon' =
+			
+			VAR _Delta = [LTV Variance Label] - [LTV LY]
+			RETURN
+			IF(_Delta > 0, "▲", "▼")
+		lineageTag: d5ac3fca-2d62-4e53-8554-4243f1be6598
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Total Revenue LY' =
+			CALCULATE(
+			     [Total Revenue],
+			     DATEADD('silver date'[date], -1, YEAR))
+		formatString: 0.00
+		lineageTag: f3212849-7e72-4d3a-ac10-dd720d973bbb
+
+	measure 'Revenue Variance Label' =
+			
+			VAR CurrentNew =[Total Revenue]
+			VAR LastYearNew = [Total Revenue LY]
+			VAR Diff = DIVIDE((CurrentNew - LastYearNew), LastYearNew) * 100
+			VAR Arrow = IF(Diff > 0, UNICHAR(9650), UNICHAR(9660)) -- ▲ hoặc ▼
+			
+			RETURN
+			    Arrow & " " & FORMAT(ABS(Diff), "#,##0.00") & " % "& " Last Year"
+		lineageTag: f5d1d46e-ee01-4358-aa1b-4470a74bf0ff
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Total Orders LY' =
+			CALCULATE(
+			    [Total Order],
+			    DATEADD('silver date'[date], -1, YEAR))
+		lineageTag: 99752b97-59ff-4cf2-bae0-1d02304b4063
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Cancelation Rate LY' =
+			CALCULATE(
+			    [Cancelation Rate],
+			    DATEADD('silver date'[date], -1, YEAR))
+		lineageTag: f6729907-d4d3-4305-8bc3-35405752b923
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Cancelation Variance Label' =
+			
+			VAR CurrentNew =[Cancelation Rate]
+			VAR LastYearNew = [Cancelation Rate LY]
+			VAR Diff = DIVIDE((CurrentNew - LastYearNew), LastYearNew) * 100
+			VAR Arrow = IF(Diff > 0, UNICHAR(9650), UNICHAR(9660)) -- ▲ hoặc ▼
+			
+			RETURN
+			    Arrow & " " & FORMAT(ABS(Diff), "#,##0.00") & " % "& " Last Year"
+		lineageTag: 9b70f5e8-0150-495f-b3ce-03c39b707af5
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Cancelation Trend Color' =
+			
+			IF([Cancelation Rate] <= [Cancelation Rate LY], "#00B050", "#FF0000") // Xanh lá nếu tăng, Đỏ nếu giảm
+		lineageTag: b3d1fdb2-aa86-4496-9b7e-163ce1420899
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Returned Rate LY' =
+			CALCULATE(
+			    [Returned Rate],
+			    DATEADD('silver date'[date], -1, YEAR))
+		lineageTag: 0288acf2-0fae-4b46-8729-2fc53c0134fa
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Returned Variance Label' =
+			
+			VAR CurrentNew =[Returned Rate]
+			VAR LastYearNew = [Returned Rate LY]
+			VAR Diff = DIVIDE((CurrentNew - LastYearNew), LastYearNew) * 100
+			VAR Arrow = IF(Diff > 0, UNICHAR(9650), UNICHAR(9660)) -- ▲ hoặc ▼
+			
+			RETURN
+			    Arrow & " " & FORMAT(ABS(Diff), "#,##0.00") & " % "& " Last Year"
+		lineageTag: 0b3452ac-d23a-4b7d-8031-4ee93348e81a
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Returned Trend Color' =
+			
+			IF([Returned Rate] <= [Returned Rate LY], "#00B050", "#FF0000") // Xanh lá nếu tăng, Đỏ nếu giảm
+		lineageTag: 2524513c-361d-4b41-93c8-b6002e3fb02e
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Revenue_Q1_2024 = ```
+			
+			CALCULATE(
+			    SUM('gold fact_sales_performance'[price]),
+			    'silver date'[year] = 2024,
+			    'silver date'[quarter] = 1,
+			    ALL('silver date') 
+			)
+			```
+		lineageTag: 3c3115b5-5be1-4f94-a263-c9894bb5274a
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Revenue_Trend_Final = ```
+			
+			SWITCH( TRUE(),
+			    -- 1. Nếu là năm 2024: Hiện doanh thu thực tế (Tự động lọc theo tháng trên trục X)
+			    SELECTEDVALUE('silver date'[year]) = 2024, 
+			    SUM('gold fact_sales_performance'[price]),
+			    
+			    -- 2. Nếu là năm 2025 Quý 1: Tính toán dự báo theo từng tháng
+			    SELECTEDVALUE('silver date'[year]) = 2025 && SELECTEDVALUE('silver date'[quarter]) = 1,
+			    CALCULATE(
+			        SUM('gold forecast_q1_2025'[target_revenue]),
+			        -- Chỉ xóa bỏ bộ lọc "Năm" của Slicer để hiển thị được 2025
+			        -- Giữ lại bộ lọc "Tháng" từ trục X của biểu đồ
+			        REMOVEFILTERS('silver date'[year]),
+			        REMOVEFILTERS('silver date'[quarter])
+			    ),
+			    
+			    -- 3. Các trường hợp còn lại: Trả về trống
+			    BLANK()
+			)
+			```
+		lineageTag: cef920be-0a3e-4205-9594-27e2419ae6ad
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Revenue_Actual_2024 =
+			
+			IF(
+			    SELECTEDVALUE('silver date'[year]) = 2024,
+			    SUM('gold fact_sales_performance'[price])
+			)
+		lineageTag: 461a9974-5e36-4314-a08b-993e88274860
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Revenue_Forecast_2025 =
+			
+			VAR LastActualDate = CALCULATE(MAX('gold fact_sales_performance'[order_purchase_date]), ALL('gold fact_sales_performance'))
+			VAR LastActualValue = CALCULATE(SUM('gold fact_sales_performance'[price]), 'silver date'[year] = 2024, 'silver date'[month] = 12)
+			
+			RETURN
+			IF(
+			    SELECTEDVALUE('silver date'[year]) = 2025 && SELECTEDVALUE('silver date'[quarter]) = 1,
+			    CALCULATE(
+			        SUM('gold forecast_q1_2025'[target_revenue]),
+			        REMOVEFILTERS('silver date'[year]),
+			        REMOVEFILTERS('silver date'[quarter])
+			    ),
+			    -- Lấy thêm điểm tháng 12/2024 để nối đường
+			    IF(SELECTEDVALUE('silver date'[year]) = 2024 && SELECTEDVALUE('silver date'[month]) = 12, LastActualValue)
+			)
+		lineageTag: 68dba38b-8837-4e4d-8599-29d5906eef62
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Order Variance Label' =
+			
+			VAR CurrentNew =[Total Order]
+			VAR LastYearNew = [Total Orders LY]
+			VAR Diff = DIVIDE((CurrentNew - LastYearNew), LastYearNew) * 100
+			VAR Arrow = IF(Diff > 0, UNICHAR(9650), UNICHAR(9660)) -- ▲ hoặc ▼
+			
+			RETURN
+			    Arrow & " " & FORMAT(ABS(Diff), "#,##0.00") & " % "& " Last Year"
+		lineageTag: 7394659c-0e5d-4784-ac50-7e27d2cb6af9
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Order Trend Color' =
+			
+			IF([Total Order] >= [Total Orders LY], "#00B050", "#FF0000") // Xanh lá nếu tăng, Đỏ nếu giảm
+		lineageTag: 66a193f5-80f5-4d6f-941f-aa9ae9650613
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'AOV LY' =
+			CALCULATE(
+			    [AOV],
+			    DATEADD('silver date'[date], -1, YEAR))
+		lineageTag: e7cd851b-03ff-4221-9e88-7de51b61ffe1
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'AOV Variance Label' =
+			
+			VAR CurrentNew =[AOV]
+			VAR LastYearNew = [AOV LY]
+			VAR Diff = DIVIDE((CurrentNew - LastYearNew), LastYearNew) * 100
+			VAR Arrow = IF(Diff > 0, UNICHAR(9650), UNICHAR(9660)) -- ▲ hoặc ▼
+			
+			RETURN
+			    Arrow & " " & FORMAT(ABS(Diff), "#,##0.00") & " % "& " Last Year"
+		lineageTag: 0b72c6f1-f909-421b-a3c8-b959955d092c
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'AOV Trend Color' =
+			
+			IF([AOV] >= [AOV LY], "#00B050", "#FF0000") // Xanh lá nếu tăng, Đỏ nếu giảm
+		lineageTag: edf5c32a-9f3d-45fa-b57b-0195478c0e26
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'CAC % theo Khu vực' = ```
+			
+			VAR TotalCACAllBranches = 
+			    CALCULATE(
+			        [Average CAC], 
+			        ALLSELECTED('gold fact_sales_performance') -- Thay tên bảng branch của bạn vào đây
+			    )
+			RETURN 
+			    DIVIDE([Average CAC], TotalCACAllBranches)
+			```
+		lineageTag: a7c21e6b-47af-4c08-b545-3536185bbcab
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'AOV % theo Khu vực' = ```
+			
+			VAR TotalAOVAllBranches = 
+			    CALCULATE(
+			        [AOV], 
+			        ALLSELECTED('gold fact_sales_performance')
+			    )
+			RETURN 
+			    DIVIDE([AOV], TotalAOVAllBranches)
+			```
+		lineageTag: a6e5bf79-2087-4d93-95e9-12caf5ea4ec8
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'LTV % theo Khu vực' = ```
+			
+			VAR TotalLTVAllBranches = 
+			    CALCULATE(
+			        [LTV], 
+			        ALLSELECTED('gold fact_sales_performance')
+			    )
+			RETURN 
+			    DIVIDE([LTV], TotalLTVAllBranches)
+			```
+		lineageTag: 5e458693-8b5b-4889-982f-e022860acfc3
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Total Order not Canceled' = ```
+			
+			CALCULATE(
+			    COUNTA('gold fact_sales_performance'[order_id]), 
+			    'gold fact_sales_performance'[order_status] <> "Canceled"
+			)
+			```
+		lineageTag: 3d03432a-b148-4259-a92b-8b603112a92f
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Revenue by Segment' =
+			
+			CALCULATE(
+			    [Total Revenue], -- Measure tính SUM(price) từ bảng fact_sales_performance
+			    KEEPFILTERS('gold fact_customer_segment_with_branch')
+			)
+		lineageTag: 54fcac09-d66a-4359-8b37-ce414af7ec71
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column order_id
+		dataType: string
+		lineageTag: c3531a5d-d64b-410c-a947-a24e3c024281
+		summarizeBy: none
+		sourceColumn: order_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_id
+		dataType: string
+		lineageTag: 676f065f-9af5-4c03-8743-40f476fe59b2
+		summarizeBy: none
+		sourceColumn: customer_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column order_purchase_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: cabea85e-1dbd-4d5b-8093-8f1629bbc1e1
+		summarizeBy: none
+		sourceColumn: order_purchase_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column order_status
+		dataType: string
+		lineageTag: 77615a2a-adf5-4bb5-b2ae-34ca76bec9bb
+		summarizeBy: none
+		sourceColumn: order_status
+
+		annotation SummarizationSetBy = Automatic
+
+	column payment_type
+		dataType: string
+		lineageTag: cba56050-6f28-4473-ae5e-93b51b61d363
+		summarizeBy: none
+		sourceColumn: payment_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column price
+		dataType: double
+		lineageTag: 52a18862-fa49-4ddc-8fda-673625b1790a
+		summarizeBy: sum
+		sourceColumn: price
+
+		changedProperty = DataType
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column freight_value
+		dataType: string
+		lineageTag: 8275cc23-0418-4bb4-90d6-2dc3ff017018
+		summarizeBy: none
+		sourceColumn: freight_value
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_id
+		dataType: string
+		lineageTag: b43ac896-18d0-4761-80d6-17d7c3c64cbe
+		summarizeBy: none
+		sourceColumn: product_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column branch_code
+		dataType: string
+		lineageTag: 2880cc23-3d7f-408b-91ba-91d2b53add53
+		summarizeBy: none
+		sourceColumn: branch_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column created_at
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 53bdaaec-9435-4b9c-8148-785a305f4cca
+		summarizeBy: none
+		sourceColumn: created_at
+
+		variation Variation
+			isDefault
+			relationship: 2120e6c6-923f-410c-81f7-4eb60ecded56
+			defaultHierarchy: LocalDateTable_7dd1523f-add0-43eb-848e-c7608af7e66c.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column dow
+		dataType: string
+		lineageTag: 1fe80204-1b36-4b1d-b208-60da96964b89
+		summarizeBy: none
+		sourceColumn: dow
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'gold fact_sales_performance' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5434", "postgres"),
+				    gold_fact_sales_performance = Source{[Schema="gold",Item="fact_sales_performance"]}[Data]
+				in
+				    gold_fact_sales_performance
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

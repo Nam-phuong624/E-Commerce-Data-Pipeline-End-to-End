@@ -1,0 +1,90 @@
+table 'silver date'
+	lineageTag: ec226b8b-bd18-4116-9ccd-23379f03dea2
+
+	column date
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 70dab4a5-921f-4d31-b3b0-d32833b66d15
+		summarizeBy: none
+		sourceColumn: date
+
+		variation Variation
+			isDefault
+			relationship: 5850287f-d5a1-4178-a497-67dbeb10bb7f
+			defaultHierarchy: LocalDateTable_3c440951-2141-4063-ac5c-9fe1701360ad.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column year
+		dataType: int64
+		lineageTag: 747f5f5d-3372-4f15-ade0-fc7d4685d92a
+		summarizeBy: sum
+		sourceColumn: year
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column quarter
+		dataType: int64
+		lineageTag: a2886aba-8bc5-46b5-99bf-5e12724eb269
+		summarizeBy: sum
+		sourceColumn: quarter
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column month
+		dataType: int64
+		lineageTag: ef858a06-7035-4bfd-b964-5ecf78cdae8d
+		summarizeBy: sum
+		sourceColumn: month
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column day_of_week
+		dataType: string
+		lineageTag: 4d225028-e2a4-4972-81f3-58153c939dd4
+		summarizeBy: none
+		sourceColumn: day_of_week
+
+		annotation SummarizationSetBy = Automatic
+
+	column month_year
+		dataType: string
+		lineageTag: dfb370f6-c086-4bac-95b3-d269e39d7f62
+		summarizeBy: none
+		sourceColumn: month_year
+
+		annotation SummarizationSetBy = Automatic
+
+	column created_at
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 8388e639-a4b5-4719-8cac-e646452cfeed
+		summarizeBy: none
+		sourceColumn: created_at
+
+		variation Variation
+			isDefault
+			relationship: be31ae8a-06ed-42f6-a62a-e664df4cc477
+			defaultHierarchy: LocalDateTable_8cdb9d7e-ae9d-464c-992b-5bc365a271de.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'silver date' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5434", "postgres"),
+				    silver_date = Source{[Schema="silver",Item="date"]}[Data]
+				in
+				    silver_date
+
+	annotation PBI_ResultType = Table
+

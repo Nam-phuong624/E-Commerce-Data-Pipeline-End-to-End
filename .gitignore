@@ -1,0 +1,43 @@
+# ── Secrets ──────────────────────────────────────────────────
+.env
+*.env.local
+*backup-codes*
+*Backup-codes*
+
+# ── Local archive (file cũ / cá nhân, không đưa lên repo) ────
+_archive/
+
+# ── Power BI ─────────────────────────────────────────────────
+# File .pbix (~500MB, chứa data import) vượt giới hạn 100MB của GitHub.
+# Dashboard được version hoá dưới dạng PBIP (text) trong dashboard/Final.*
+*.pbix
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+
+# ── Dữ liệu sinh tự động bởi pipeline ────────────────────────
+src_data/shared/*.csv
+src_data/branch_hn/*.csv
+src_data/branch_dn/*.csv
+!src_data/**/.gitkeep
+
+# ── Airflow ──────────────────────────────────────────────────
+logs/
+airflow.cfg
+airflow.db
+standalone_admin_password.txt
+
+# ── Python ───────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.ipynb_checkpoints/
+
+# ── IDE / OS ─────────────────────────────────────────────────
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+~$*

@@ -1,0 +1,11 @@
+# Chuẩn hoá line ending: code chạy trong container Linux
+* text=auto eol=lf
+
+# Binary
+*.pbix   binary
+*.abf    binary
+*.xlsx   binary
+*.docx   binary
+*.pptx   binary
+*.png    binary
+*.jpg    binary

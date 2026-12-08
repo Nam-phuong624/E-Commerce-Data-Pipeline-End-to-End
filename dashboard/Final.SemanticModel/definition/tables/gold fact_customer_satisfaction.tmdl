@@ -1,0 +1,150 @@
+table 'gold fact_customer_satisfaction'
+	lineageTag: bc9d4033-aeb7-44b9-b9ca-c053e6aaa4b9
+
+	measure Avg_Score = AVERAGE('gold fact_customer_satisfaction'[review_score])
+		lineageTag: 6b17314f-a712-4691-8dad-43d9f1cd79fc
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column review_id
+		dataType: string
+		lineageTag: 2039c1b4-2bc7-4ad7-8f15-e5fdbac63c11
+		summarizeBy: none
+		sourceColumn: review_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column order_id
+		dataType: string
+		lineageTag: fbc1a7bb-c9e2-4f07-a876-f5448245ae2e
+		summarizeBy: none
+		sourceColumn: order_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column review_score
+		dataType: int64
+		formatString: 0
+		lineageTag: 1322c0be-cee2-44fd-a33d-0c199625d9a5
+		summarizeBy: sum
+		sourceColumn: review_score
+
+		annotation SummarizationSetBy = Automatic
+
+	column response_hours
+		dataType: double
+		lineageTag: 0bb94995-3b35-4fe6-a4ee-fa518ff9763c
+		summarizeBy: sum
+		sourceColumn: response_hours
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column product_category_name
+		dataType: string
+		lineageTag: 6fb9e4fe-c4f6-4bbb-b4b7-03ef58d0ef05
+		summarizeBy: none
+		sourceColumn: product_category_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column order_status
+		dataType: string
+		lineageTag: c5e29d4f-141c-4938-849c-8e6eb291cdd2
+		summarizeBy: none
+		sourceColumn: order_status
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_id
+		dataType: string
+		lineageTag: 97df939a-fdda-456e-b0f3-79fb9cee461f
+		summarizeBy: none
+		sourceColumn: product_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column price
+		dataType: string
+		lineageTag: 230379f4-9dda-47f7-87fb-b22199a3cd78
+		summarizeBy: none
+		sourceColumn: price
+
+		annotation SummarizationSetBy = Automatic
+
+	column freight_value
+		dataType: string
+		lineageTag: 5bdb939e-023b-41a1-8f68-186103ef38ed
+		summarizeBy: none
+		sourceColumn: freight_value
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_weight_g
+		dataType: double
+		lineageTag: bc7b525c-14b5-4401-85f8-55336c726fbf
+		summarizeBy: sum
+		sourceColumn: product_weight_g
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column order_delivered_customer_date
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: e143bb7f-fda7-44cf-899e-c012bf3894e0
+		summarizeBy: none
+		sourceColumn: order_delivered_customer_date
+
+		variation Variation
+			isDefault
+			relationship: 8ee88249-59f2-4f61-856c-27726f677c5c
+			defaultHierarchy: LocalDateTable_12eeb81f-853b-4819-b6cc-c2c602c69904.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column order_purchase_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 30e7f304-d59b-488f-8a1e-89675087d8c8
+		summarizeBy: none
+		sourceColumn: order_purchase_date
+
+		variation Variation
+			isDefault
+			relationship: fc13f4e6-3f73-47e1-a90f-16afa48c5fcf
+			defaultHierarchy: LocalDateTable_d72b1ae0-e73b-444c-855c-79e0d65d2225.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column created_at
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: a91e84e6-af71-41d1-bf97-538ae54cba46
+		summarizeBy: none
+		sourceColumn: created_at
+
+		variation Variation
+			isDefault
+			relationship: 81dea9b7-b1f6-4674-bbc2-e4c32bc1432e
+			defaultHierarchy: LocalDateTable_1890d019-6a59-4c5b-b766-341fed13c128.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'gold fact_customer_satisfaction' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5434", "postgres"),
+				    gold_fact_customer_satisfaction = Source{[Schema="gold",Item="fact_customer_satisfaction"]}[Data]
+				in
+				    gold_fact_customer_satisfaction
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

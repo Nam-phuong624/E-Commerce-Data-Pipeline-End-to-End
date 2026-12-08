@@ -1,0 +1,83 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.0.0/schema.json",
+  "name": "a7dfbfbae2f348df815a",
+  "displayName": "Customer Behavior & Retention",
+  "displayOption": "FitToPage",
+  "height": 720,
+  "width": 1280,
+  "objects": {
+    "background": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#EDEDED'"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0D"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "outspace": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#EDEDED'"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "visualInteractions": [
+    {
+      "source": "4ad2092a1b36494cbe99",
+      "target": "16a428e451d24e04a9ab",
+      "type": "NoFilter"
+    },
+    {
+      "source": "4ad2092a1b36494cbe99",
+      "target": "301e1cb663fa4497b832",
+      "type": "NoFilter"
+    },
+    {
+      "source": "4ad2092a1b36494cbe99",
+      "target": "f186686419664d47bcf9",
+      "type": "NoFilter"
+    },
+    {
+      "source": "4ad2092a1b36494cbe99",
+      "target": "8975f817771145a48cdf",
+      "type": "NoFilter"
+    },
+    {
+      "source": "4ad2092a1b36494cbe99",
+      "target": "e17688fbad2a4680b636",
+      "type": "NoFilter"
+    },
+    {
+      "source": "4ad2092a1b36494cbe99",
+      "target": "333f1b113596494ea08d",
+      "type": "NoFilter"
+    }
+  ]
+}

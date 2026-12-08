@@ -1,0 +1,28 @@
+table 'Target Transit Time Value'
+	lineageTag: f9ab681b-750e-41fb-a11c-8fb088457a5d
+
+	measure 'Target Transit Time Value Value' = SELECTEDVALUE('Target Transit Time Value'[Target Transit Time Value], 2.77)
+		lineageTag: cceba3f7-fd9e-47d9-a264-fb314c5ac4aa
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Target Transit Time Value'
+		lineageTag: fdf18fc3-3716-41ab-a69b-557569edc261
+		summarizeBy: none
+		sourceColumn: [Value]
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 0
+				}
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition 'Target Transit Time Value' = calculated
+		mode: import
+		source = GENERATESERIES(0, 5, 0.1)
+
+	annotation PBI_Id = 03cbfa1bc4c845f69135df60de7b6620
+

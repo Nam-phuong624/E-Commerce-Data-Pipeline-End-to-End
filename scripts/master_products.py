@@ -1,5 +1,6 @@
 import pandas as pd
 import random
+from config import MASTER_PRODUCTS_FILE
 
 # Tạo danh mục chuẩn
 product_categories = ["Bearings", "Lubricants", "Seals", "Tools"]
@@ -19,4 +20,4 @@ for i in range(100):
 
 df_master = pd.DataFrame(master_products)
 # Lưu lại làm "Sự thật" để các chi nhánh dùng chung
-df_master.to_csv("/home/namphuong/project_cv/master_products_reference.csv", index=False)
+df_master.to_csv(MASTER_PRODUCTS_FILE, index=False)

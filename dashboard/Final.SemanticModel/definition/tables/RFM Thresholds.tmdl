@@ -1,0 +1,129 @@
+table 'RFM Thresholds'
+	lineageTag: f2004c53-0553-4dd8-bdc7-dbb8e78c2fef
+
+	column R_P20
+		lineageTag: d0ef50f0-0507-447a-9aef-3718ca8d11ac
+		summarizeBy: sum
+		sourceColumn: [R_P20]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column R_P40
+		lineageTag: 9faa178b-7efa-4813-8779-f17ad775e7b5
+		summarizeBy: sum
+		sourceColumn: [R_P40]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column R_P60
+		lineageTag: cb4f79ad-c61f-4189-89d3-ee6647fc90b6
+		summarizeBy: sum
+		sourceColumn: [R_P60]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column R_P80
+		lineageTag: f189ef1e-6e75-4bb8-8f37-bfc344d78e4d
+		summarizeBy: sum
+		sourceColumn: [R_P80]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column F_P20
+		lineageTag: 48575e2d-a0a0-4d89-b092-43f22c5ecf28
+		summarizeBy: sum
+		sourceColumn: [F_P20]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column F_P40
+		lineageTag: 49d6e6cc-a4cf-4fa8-b20f-2d5e0e4e73f2
+		summarizeBy: sum
+		sourceColumn: [F_P40]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column F_P60
+		lineageTag: 19a83604-90fb-4622-975f-f700354e82c4
+		summarizeBy: sum
+		sourceColumn: [F_P60]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column F_P80
+		lineageTag: fb91518c-8de6-4ba2-8718-ae457ee4b5a9
+		summarizeBy: sum
+		sourceColumn: [F_P80]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column M_P20
+		lineageTag: f29e4c07-9aa8-40a3-a1ba-2d06e30518a1
+		summarizeBy: sum
+		sourceColumn: [M_P20]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column M_P40
+		lineageTag: 6d8459ee-8d33-4987-ab9f-46ff1fd03522
+		summarizeBy: sum
+		sourceColumn: [M_P40]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column M_P60
+		lineageTag: 4f431c39-ce3f-4b9d-8223-a3aec460bf65
+		summarizeBy: sum
+		sourceColumn: [M_P60]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column M_P80
+		lineageTag: f1575c5b-44d4-4079-8fe1-823b2d9fc0aa
+		summarizeBy: sum
+		sourceColumn: [M_P80]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition 'RFM Thresholds' = calculated
+		mode: import
+		source =
+				ROW(
+				"R_P20", CONVERT(PERCENTILE.INC('gold dim_customer_cohort'[recency_days], 0.2), DOUBLE),
+				"R_P40", CONVERT(PERCENTILE.INC('gold dim_customer_cohort'[recency_days], 0.4), DOUBLE),
+				"R_P60", CONVERT(PERCENTILE.INC('gold dim_customer_cohort'[recency_days], 0.6), DOUBLE),
+				"R_P80", CONVERT(PERCENTILE.INC('gold dim_customer_cohort'[recency_days], 0.8), DOUBLE),
+				"F_P20", CONVERT(PERCENTILE.INC('gold dim_customer_cohort'[frequency_orders], 0.2), DOUBLE),
+				"F_P40", CONVERT(PERCENTILE.INC('gold dim_customer_cohort'[frequency_orders], 0.4), DOUBLE),
+				"F_P60", CONVERT(PERCENTILE.INC('gold dim_customer_cohort'[frequency_orders], 0.6), DOUBLE),
+				"F_P80", CONVERT(PERCENTILE.INC('gold dim_customer_cohort'[frequency_orders], 0.8), DOUBLE),
+				"M_P20", CONVERT(PERCENTILE.INC('gold dim_customer_cohort'[monetary_value], 0.2), DOUBLE),
+				"M_P40", CONVERT(PERCENTILE.INC('gold dim_customer_cohort'[monetary_value], 0.4), DOUBLE),
+				"M_P60", CONVERT(PERCENTILE.INC('gold dim_customer_cohort'[monetary_value], 0.6), DOUBLE),
+				"M_P80", CONVERT(PERCENTILE.INC('gold dim_customer_cohort'[monetary_value], 0.8), DOUBLE)
+				)
+

@@ -1,0 +1,44 @@
+table 'Calculation group'
+	lineageTag: a254e1b2-4f4b-4412-8291-fcf83245fe1d
+
+	calculationGroup
+
+		calculationItem 'YoY Trend' = ```
+				
+				VAR _Current = SELECTEDMEASURE()
+				VAR _LY = CALCULATE(SELECTEDMEASURE(), SAMEPERIODLASTYEAR('silver date'[date]))
+				VAR _Delta = _Current - _LY
+				RETURN
+				IF(
+				    ISBLANK(_Current) || ISBLANK(_LY), 
+				    "No Data", 
+				    IF(_Delta > 0, "▲ ", "▼ ") & FORMAT(ABS(_Delta), "#,##0")
+				)
+				```
+
+		calculationItem 'Trend Color' = ```
+				
+				VAR _Current = SELECTEDMEASURE()
+				VAR _LY = CALCULATE(SELECTEDMEASURE(), SAMEPERIODLASTYEAR('silver date'[date]))
+				RETURN 
+				IF(_Current >= _LY, "#00B050", "#FF0000")
+				```
+
+	column 'Calculation group column'
+		dataType: string
+		lineageTag: 04ffc8ff-dabf-402f-b6b5-c75122c36597
+		summarizeBy: none
+		sourceColumn: Name
+		sortByColumn: Ordinal
+
+		annotation SummarizationSetBy = Automatic
+
+	column Ordinal
+		dataType: int64
+		formatString: 0
+		lineageTag: 78260b64-023d-4a18-a743-155f59adca1e
+		summarizeBy: sum
+		sourceColumn: Ordinal
+
+		annotation SummarizationSetBy = Automatic
+

@@ -1,0 +1,204 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 285.04178235452576
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 568.13405362228639,
+            "y": 640.72265625
+          },
+          "nodeIndex": "gold fact_customer_satisfaction",
+          "nodeLineageTag": "bc9d4033-aeb7-44b9-b9ca-c053e6aaa4b9",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 1
+        },
+        {
+          "location": {
+            "x": 474.70656085760322,
+            "y": 1224.4630661892052
+          },
+          "nodeIndex": "gold fact_customer_segment",
+          "nodeLineageTag": "6beaf6b3-ea62-4dbc-bfe6-17eead68fb3f",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 11
+        },
+        {
+          "location": {
+            "x": 983.37892455023382,
+            "y": 640.72265625
+          },
+          "nodeIndex": "gold fact_operations_delivery",
+          "nodeLineageTag": "76f2dbb5-ff0b-46a1-a069-306877fed9bb",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 2
+        },
+        {
+          "location": {
+            "x": 200.79864675456176,
+            "y": 640.72265625
+          },
+          "nodeIndex": "gold fact_sales_performance",
+          "nodeLineageTag": "cf89a904-6115-4bd0-b6a0-c03dca395334",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 3
+        },
+        {
+          "location": {
+            "x": 1134.7154249991506,
+            "y": 1481.7922537966176
+          },
+          "nodeIndex": "silver date",
+          "nodeLineageTag": "ec226b8b-bd18-4116-9ccd-23379f03dea2",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 10
+        },
+        {
+          "location": {
+            "x": 1360.1010832915197,
+            "y": 1230.5882199939949
+          },
+          "nodeIndex": "gold dim_customer_cohort",
+          "nodeLineageTag": "aee0b61b-9043-42d0-a875-ac928ceb058d",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 4
+        },
+        {
+          "location": {
+            "x": 814.24699098594829,
+            "y": 1262.2362110614617
+          },
+          "nodeIndex": "gold fact_cohort_analysis",
+          "nodeLineageTag": "8ffc42db-f547-4a00-bce8-2dfa6d74b3f4",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 5
+        },
+        {
+          "location": {
+            "x": 1271.4733862587254,
+            "y": 791.07384170734633
+          },
+          "nodeIndex": "gold fact_marketing_performance",
+          "nodeLineageTag": "356d7ba9-ea2c-4aab-8abb-932adbe17444",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 6
+        },
+        {
+          "location": {
+            "x": 1644.1010832915197,
+            "y": 967.56358970879091
+          },
+          "nodeIndex": "Calculation group",
+          "nodeLineageTag": "a254e1b2-4f4b-4412-8291-fcf83245fe1d",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 7
+        },
+        {
+          "location": {
+            "x": 0,
+            "y": 1438.2872284556952
+          },
+          "nodeIndex": "gold forecast_q1_2025",
+          "nodeLineageTag": "8e7f4b4f-839f-44bd-bf43-5b24e35c1931",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 8
+        },
+        {
+          "location": {
+            "x": 0,
+            "y": 965.17670182023357
+          },
+          "nodeIndex": "dim_branch",
+          "nodeLineageTag": "f8ac207c-5e0b-4f29-9859-0c497c75a7b8",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 9
+        },
+        {
+          "location": {
+            "x": 488.88611720449831,
+            "y": 1691.9975794343325
+          },
+          "nodeIndex": "gold fact_customer_segment_with_branch",
+          "nodeLineageTag": "cf5c1635-c390-4b63-8ccc-550b44e2f741",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 12
+        },
+        {
+          "location": {
+            "x": 1928.1010832915197,
+            "y": 893.59449284216623
+          },
+          "nodeIndex": "Target Transit Time Value",
+          "nodeLineageTag": "f9ab681b-750e-41fb-a11c-8fb088457a5d",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2212.10108329152,
+            "y": 713.21168034216623
+          },
+          "nodeIndex": "RFM Thresholds",
+          "nodeLineageTag": "f2004c53-0553-4dd8-bdc7-dbb8e78c2fef",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 44.905697313103992,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

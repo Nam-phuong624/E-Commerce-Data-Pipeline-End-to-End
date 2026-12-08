@@ -2,23 +2,16 @@ import pandas as pd
 import os
 from sqlalchemy import create_engine, text
 
-# 1. CẤU HÌNH KẾT NỐI
-# # Nguồn: Database chi nhánh HCM
-# SOURCE_DB_URL = "postgresql+psycopg2://namphuong:2104@localhost:5432/branch_hcm"
-# # Đích: Database tổng hợp (ví dụ: olist_central)
-# DEST_DB_URL = "postgresql+psycopg2://namphuong:2104@localhost:5432/postgres"
+from config import SOURCE_DB_URL, DEST_DB_URL, BRANCH_HN_DIR, BRANCH_DN_DIR
 
-SOURCE_DB_URL = "postgresql+psycopg2://namphuong:2104@db_hcm:5432/branch_hcm"
-DEST_DB_URL = "postgresql+psycopg2://namphuong:2104@db_central:5432/postgres"
+# 1. CẤU HÌNH KẾT NỐI — đọc từ biến môi trường (xem scripts/config.py, .env)
 engine_hcm = create_engine(SOURCE_DB_URL)
 engine_central = create_engine(DEST_DB_URL)
 
 
 def prepare_dest_db():
-    """Tạo schema bronze ở database đích nếu chưa có"""
-    with engine_central.connect() as conn:
+    with engine_central.begin() as conn:  # begin() tự commit khi thoát
         conn.execute(text("CREATE SCHEMA IF NOT EXISTS bronze;"))
-        conn.commit()
     print("✅ Đã chuẩn bị Schema 'bronze' tại Database đích.")
 
 
@@ -33,9 +26,10 @@ def pure_ingest_and_merge():
         "order_reviews_dataset",
         "sellers_dataset",
         "geolocation_dataset",
+        "marketing_cost_dataset",  # ← bảng chi phí marketing theo ngày
     ]
 
-    branches = {"HN": "src_data/branch_hn", "DN": "src_data/branch_dn"}
+    branches = {"HN": str(BRANCH_HN_DIR), "DN": str(BRANCH_DN_DIR)}
 
     for t_type in table_types:
         print(f"\n📦 Đang xử lý nhóm: {t_type}...")
@@ -43,16 +37,12 @@ def pure_ingest_and_merge():
 
         # --- BƯỚC 1: LẤY DỮ LIỆU TỪ DB HCM (SOURCE) ---
         try:
-            hcm_table = (
-                f"olist_{t_type}"
-                if t_type != "geolocation_dataset"
-                else "olist_geolocation_dataset"
-            )
-
-            # Đọc từ engine_hcm
-            df_hcm = pd.read_sql(
-                f"SELECT * FROM bronze.{hcm_table}", engine_hcm
-            ).astype(str)
+            hcm_table = f"olist_{t_type}"
+            # SQLAlchemy 2.x: pd.read_sql cần connection, không nhận Engine
+            with engine_hcm.connect() as conn:
+                df_hcm = pd.read_sql(
+                    f"SELECT * FROM bronze.{hcm_table}", conn
+                ).astype(str)
             df_hcm["branch_code"] = "HCM"
             all_dfs.append(df_hcm)
             print(f"   ✅ Đã nạp {len(df_hcm)} dòng từ SQL HCM")
@@ -78,21 +68,23 @@ def pure_ingest_and_merge():
                 except pd.errors.EmptyDataError:
                     print(f"   ⚠️ File rỗng (0 bytes): {file_name}, skip")
 
-                print(f"   ✅ Đã nạp {len(df_csv)} dòng từ file {file_name}")
-
         # --- BƯỚC 3: HỢP NHẤT VÀ LƯU VÀO DATABASE ĐÍCH (DESTINATION) ---
         if all_dfs:
             final_df = pd.concat(all_dfs, ignore_index=True)
             merged_table_name = f"{t_type}"
 
-            # Ghi vào engine_central
-            final_df.to_sql(
-                merged_table_name,
-                engine_central,
-                schema="bronze",
-                if_exists="replace",
-                index=False,
-            )
+            # SQLAlchemy 2.x: to_sql cần connection, không nhận Engine trực tiếp
+            with engine_central.begin() as conn:
+                final_df.to_sql(
+                    merged_table_name,
+                    conn,
+                    schema="bronze",
+                    if_exists="replace",
+                    index=False,
+                    chunksize=50000,
+                    method='multi'
+                )
+                # conn.commit()
             print(
                 f"🚀 THÀNH CÔNG: Đã lưu {len(final_df)} dòng vào olist_central.bronze.{merged_table_name}"
             )

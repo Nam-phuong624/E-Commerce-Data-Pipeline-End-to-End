@@ -1,0 +1,88 @@
+table 'gold fact_customer_segment'
+	lineageTag: 6beaf6b3-ea62-4dbc-bfe6-17eead68fb3f
+
+	column report_month
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 61c360a7-07e8-49bf-b315-02e183937c1a
+		summarizeBy: none
+		sourceColumn: report_month
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column customer_id
+		dataType: string
+		lineageTag: 3dc21b15-b23b-49d5-bc5a-76f3b148a0d1
+		summarizeBy: none
+		sourceColumn: customer_id
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column total_order
+		dataType: int64
+		formatString: 0
+		lineageTag: 9ecd02cb-61e0-406b-891c-06253fbbcaad
+		summarizeBy: sum
+		sourceColumn: total_order
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column total_spend
+		dataType: double
+		lineageTag: e49831a9-2932-4603-bdbc-2399034dea90
+		summarizeBy: sum
+		sourceColumn: total_spend
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column segment_customer
+		dataType: string
+		lineageTag: 1549a7f5-e2db-440c-81d2-110d750dbf61
+		summarizeBy: none
+		sourceColumn: segment_customer
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column created_at
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 82db0572-4be4-4687-86b2-c849a00fe3ea
+		summarizeBy: none
+		sourceColumn: created_at
+
+		variation Variation
+			isDefault
+			relationship: 94b70cae-ed4d-4583-a1b4-c7a80fda9f08
+			defaultHierarchy: LocalDateTable_b6d46213-057f-43d9-b864-1a2d61ea2c1b.'Date Hierarchy'
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'gold fact_customer_segment' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5434", "postgres"),
+				    gold_fact_customer_segment = Source{[Schema="gold",Item="fact_customer_segment"]}[Data]
+				in
+				    gold_fact_customer_segment
+
+	changedProperty = IsHidden
+
+	annotation PBI_ResultType = Table
+

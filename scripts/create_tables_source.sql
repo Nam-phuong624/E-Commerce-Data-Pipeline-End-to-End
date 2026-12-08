@@ -5,6 +5,7 @@ CREATE SCHEMA IF NOT EXISTS gold;   -- Dữ liệu phục vụ báo cáo, phân 
 
 
 -- 1. Bảng Địa lý
+drop table if exists bronze.geolocation_dataset;
 CREATE TABLE bronze.geolocation_dataset (
     geolocation_zip_code_prefix TEXT,
     geolocation_lat TEXT,
@@ -15,6 +16,7 @@ CREATE TABLE bronze.geolocation_dataset (
 );
 
 -- 2. Bảng Khách hàng
+drop table if exists bronze.order_customer_dataset;
 CREATE TABLE bronze.order_customer_dataset (
     customer_id TEXT,
     customer_unique_id TEXT,
@@ -25,6 +27,7 @@ CREATE TABLE bronze.order_customer_dataset (
 );
 
 -- 3. Bảng Đơn hàng (Quan trọng nhất)
+drop table if exists bronze.orders_dataset;
 CREATE TABLE bronze.orders_dataset (
     order_id TEXT,
     customer_id TEXT,
@@ -38,6 +41,7 @@ CREATE TABLE bronze.orders_dataset (
 );
 
 -- 4. Bảng Thanh toán
+drop table if exists bronze.order_payments_dataset;
 CREATE TABLE bronze.order_payments_dataset (
     order_id TEXT,
     payment_sequential TEXT,
@@ -48,6 +52,7 @@ CREATE TABLE bronze.order_payments_dataset (
 );
 
 -- 5. Bảng Đánh giá
+drop table if exists bronze.order_reviews_dataset;
 CREATE TABLE bronze.order_reviews_dataset (
     review_id TEXT,
     order_id TEXT,
@@ -60,6 +65,7 @@ CREATE TABLE bronze.order_reviews_dataset (
 );
 
 -- 6. Bảng Sản phẩm
+drop table if exists bronze.products_dataset;
 CREATE TABLE bronze.products_dataset (
     product_id TEXT,
     product_category_name TEXT, -- Nhận diện 'vòng bi' và 'bearings'
@@ -74,6 +80,7 @@ CREATE TABLE bronze.products_dataset (
 );
 
 -- 7. Bảng Người bán
+drop table if exists bronze.sellers_dataset;
 CREATE TABLE bronze.sellers_dataset (
     seller_id TEXT,
     seller_zip_code_prefix TEXT,
@@ -83,6 +90,7 @@ CREATE TABLE bronze.sellers_dataset (
 );
 
 -- 8. Bảng Chi tiết mặt hàng
+drop table if exists bronze.order_items_dataset;
 CREATE TABLE bronze.order_items_dataset (
     order_id TEXT,
     order_item_id TEXT,

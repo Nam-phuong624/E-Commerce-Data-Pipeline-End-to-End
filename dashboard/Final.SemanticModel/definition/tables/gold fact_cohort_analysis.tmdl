@@ -1,0 +1,120 @@
+table 'gold fact_cohort_analysis'
+	lineageTag: 8ffc42db-f547-4a00-bce8-2dfa6d74b3f4
+
+	measure 'Retention %' = ```
+			
+			VAR CurrentMonthNum = SELECTEDVALUE('gold fact_cohort_analysis'[month_number])
+			VAR ActiveCustomers = DISTINCTCOUNT('gold fact_cohort_analysis'[customer_id])
+			
+			VAR InitialCohortSize = 
+			    CALCULATE(
+			        DISTINCTCOUNT('gold fact_cohort_analysis'[customer_id]),
+			        ALLEXCEPT('gold fact_cohort_analysis', 'gold fact_cohort_analysis'[cohort_month])
+			    )
+			
+			RETURN 
+			IF(
+			    CurrentMonthNum = 0, 
+			    1, 
+			    DIVIDE(ActiveCustomers, InitialCohortSize, 0)
+			)
+			```
+		formatString: 0%
+		lineageTag: 8982f32b-ebaa-4ecb-abd0-15353f2fbeea
+
+	measure 'Total Customer New' = CALCULATE(DISTINCTCOUNT('gold fact_cohort_analysis'[customer_id]),'gold fact_cohort_analysis'[month_number] = 0 )
+		formatString: 0
+		lineageTag: 507d8401-c45b-495f-8150-13ff469af464
+
+	measure 'Total Customer New LY' =
+			CALCULATE(
+			    [Total Customer New],
+			    DATEADD('silver date'[date], -1, YEAR))
+		formatString: 0
+		lineageTag: 798b35db-8c0c-4306-85d0-1207709b01a1
+
+	measure 'Customer Trend Icon' =
+			
+			VAR _Delta = [Total Customer New] - [Total Customer New LY]
+			RETURN
+			IF(_Delta > 0, "▲", "▼")
+		lineageTag: 02a08501-a819-4147-a732-32adb49712b5
+
+	measure 'Customer Trend Color' =
+			
+			IF([Total Customer New] >= [Total Customer New LY], "#00B050", "#FF0000") // Xanh lá nếu tăng, Đỏ nếu giảm
+		lineageTag: 6e251f40-7810-4062-9cc0-f7c5ef327e87
+
+	measure 'Customer Change' = ABS([Total Customer New] - [Total Customer New LY])
+		formatString: 0
+		lineageTag: fb933ebd-cc64-412b-9cb8-f125836e6bfc
+
+	measure 'Customer Variance Label' =
+			
+			VAR CurrentNew = [Total Customer New]
+			VAR LastYearNew = [Total Customer New LY]
+			VAR Diff = DIVIDE((CurrentNew - LastYearNew), LastYearNew) * 100
+			VAR Arrow = IF(Diff > 0, UNICHAR(9650), UNICHAR(9660)) -- ▲ hoặc ▼
+			
+			RETURN
+			    Arrow & " " & FORMAT(ABS(Diff), "#,##0.00") & " % "& " Last Year"
+		lineageTag: 5188ab6d-f165-415a-9970-994b8b4955ef
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column cohort_month
+		dataType: dateTime
+		formatString: mmm yyyy
+		lineageTag: f6d01784-b231-4f99-a56f-138678a8fd1d
+		summarizeBy: none
+		sourceColumn: cohort_month
+
+		variation Variation
+			isDefault
+			relationship: 1a02c1ca-3057-4200-9b6e-4d6daff88a0e
+			defaultHierarchy: LocalDateTable_4294e549-f10c-483c-b2b5-5629f3768fc0.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column customer_id
+		dataType: string
+		lineageTag: b800d716-d18f-4d6f-9348-00b4ea80c73e
+		summarizeBy: none
+		sourceColumn: customer_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column month_number
+		dataType: int64
+		lineageTag: d2afa8d3-2d3b-4a5d-8b0b-f25992466a84
+		summarizeBy: none
+		sourceColumn: month_number
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column activity_month
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: e18b640d-e170-454d-bf05-39d13700b345
+		summarizeBy: none
+		sourceColumn: activity_month
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition 'gold fact_cohort_analysis' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5434", "postgres"),
+				    gold_fact_cohort_analysis = Source{[Schema="gold",Item="fact_cohort_analysis"]}[Data]
+				in
+				    gold_fact_cohort_analysis
+
+	annotation PBI_ResultType = Table
+

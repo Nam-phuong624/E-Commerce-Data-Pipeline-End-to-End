@@ -1,36 +1,155 @@
-version: "3.8"
+# Mọi thông tin nhạy cảm (mật khẩu DB, SMTP...) đọc từ file .env
+# → copy .env.example thành .env rồi điền giá trị.
+
+x-airflow-common: &airflow-common
+  build:
+    context: .
+    dockerfile: Dockerfile.airflow
+  env_file: .env
+  environment: &airflow-env
+    AIRFLOW__CORE__EXECUTOR: LocalExecutor
+    AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db_central:5432/airflow_db
+    AIRFLOW__CORE__FERNET_KEY: ${AIRFLOW_FERNET_KEY:-}
+    AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "true"
+    AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+    AIRFLOW__WEBSERVER__EXPOSE_CONFIG: "true"
+    PYTHONPATH: "/app:/app/scripts"
+    SOURCE_DB_URL: "postgresql+psycopg2://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db_hcm:5432/branch_hcm"
+    DEST_DB_URL:   "postgresql+psycopg2://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db_central:5432/postgres"
+    PROJECT_ROOT:  "/app"
+    PYTHONUNBUFFERED: "1"
+    # SMTP (AIRFLOW__SMTP__*) và PIPELINE_ALERT_EMAIL được nạp từ .env qua env_file
+  volumes:
+    - .:/app
+    - ./dags:/opt/airflow/dags
+    - ./logs:/opt/airflow/logs
+    - ./src_data:/app/src_data
+  depends_on:
+    db_central:
+      condition: service_healthy
+  user: "0:0"
 
 services:
-  # DATABASE 1: Chi nhánh HCM (Nguồn)
+
   db_hcm:
     image: postgres:15
     container_name: postgres_hcm
+    restart: unless-stopped
     environment:
-      POSTGRES_USER: namphuong
-      POSTGRES_PASSWORD: 2104
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: branch_hcm
     ports:
-      - "5433:5432" # Máy thật dùng cổng 5433 để tránh trùng nếu bạn đã cài Postgres local
+      - "5433:5432"
+    volumes:
+      - pgdata_hcm:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d branch_hcm"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+      start_period: 10s
 
-  # DATABASE 2: Tổng hợp (Đích - Central)
   db_central:
     image: postgres:15
     container_name: postgres_central
+    restart: unless-stopped
     environment:
-      POSTGRES_USER: namphuong
-      POSTGRES_PASSWORD: 2104
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: postgres
     ports:
       - "5434:5432"
+    volumes:
+      - pgdata_central:/var/lib/postgresql/data
+      - ./scripts/init_airflow_db.sql:/docker-entrypoint-initdb.d/init_airflow_db.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+      start_period: 10s
 
-  # ỨNG DỤNG PYTHON (Data App)
-  data_app:
-    build: .
-    container_name: python_container
+  # ── AIRFLOW INIT: chỉ chạy khi cần thiết lập lần đầu ───────
+  # Lệnh: docker compose run --rm airflow_init
+  airflow_init:
+    <<: *airflow-common
+    container_name: airflow_init
+    restart: "no"
+    entrypoint: /bin/bash
+    command:
+      - -c
+      - |
+        export PATH="/home/airflow/.local/bin:$PATH"
+        airflow db migrate
+        airflow users create \
+          --username "$${AIRFLOW_ADMIN_USER:-admin}" \
+          --password "$${AIRFLOW_ADMIN_PASSWORD:-admin}" \
+          --firstname Pipeline \
+          --lastname Admin \
+          --role Admin \
+          --email admin@example.com || true
+        echo "✅ Airflow init done"
+    profiles:
+      - init
+
+  # ── AIRFLOW WEBSERVER ───────────────────────────────────────
+  airflow_webserver:
+    <<: *airflow-common
+    container_name: airflow_webserver
+    restart: unless-stopped
+    command: webserver
+    ports:
+      - "8080:8080"
     depends_on:
-      - db_hcm
-      - db_central
+      db_central:             # ← chỉ depends DB, không depends airflow_init
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://localhost:8080/health"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 40s
+
+  # ── AIRFLOW SCHEDULER ──────────────────────────────────────
+  airflow_scheduler:
+    <<: *airflow-common
+    container_name: airflow_scheduler
+    restart: unless-stopped
+    command: scheduler
+    depends_on:
+      db_central:             # ← chỉ depends DB, không depends airflow_init
+        condition: service_healthy
+
+  # ── PYTHON DATA APP (chạy thủ công) ────────────────────────
+  data_app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: python_pipeline
+    restart: "no"
+    depends_on:
+      db_hcm:
+        condition: service_healthy
+      db_central:
+        condition: service_healthy
+    env_file: .env
+    environment:
+      SOURCE_DB_URL: "postgresql+psycopg2://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db_hcm:5432/branch_hcm"
+      DEST_DB_URL:   "postgresql+psycopg2://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db_central:5432/postgres"
+      PROJECT_ROOT:  "/app"
+      PYTHONUNBUFFERED: "1"
     volumes:
       - .:/app
-    tty: true # <--- THÊM DÒNG NÀY: Giữ container luôn mở
-    stdin_open: true # <--- THÊM DÒNG NÀY: Cho phép tương tác với container
+      - ./logs:/app/logs
+      - ./src_data:/app/src_data
+    working_dir: /app
+    command: ["python", "scripts/main.py"]
+    tty: true
+    stdin_open: true
+    profiles:
+      - manual
+
+volumes:
+  pgdata_hcm:
+  pgdata_central:

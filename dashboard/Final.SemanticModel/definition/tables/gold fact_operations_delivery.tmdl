@@ -1,0 +1,425 @@
+table 'gold fact_operations_delivery'
+	lineageTag: 76f2dbb5-ff0b-46a1-a069-306877fed9bb
+
+	measure 'On Time Delivery Pct' = ```
+			DIVIDE(CALCULATE(COUNTA('gold fact_operations_delivery'[order_id]), 'gold fact_operations_delivery'[is_late] = 0), COUNTA('gold fact_operations_delivery'[order_id])) 
+			```
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 686dd684-394f-4971-8e9d-397db1616dc9
+
+	measure Avg_Days_Delivery = ```
+			AVERAGEA('gold fact_operations_delivery'[actual_delivery_days]) 
+			```
+		lineageTag: bcc767d5-a8cd-4eb6-aa00-6eb272e1a16f
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Pct_Orders_Late_OTD = ```
+			COUNTA('gold fact_operations_delivery'[is_late_text]) 
+			```
+		formatString: 0
+		lineageTag: 04bf2ab0-adce-4544-99c5-e2777bba1eb5
+
+	measure Count_Orders_Late = ```
+			CALCULATE(COUNTA('gold fact_operations_delivery'[order_id]), 'gold fact_operations_delivery'[is_late] = 1) 
+			```
+		formatString: 0
+		lineageTag: a9fd5527-36e3-41a4-bea1-7557d76feef2
+
+	measure Avg_Processing = ```
+			AVERAGE('gold fact_operations_delivery'[processing_time_days]) 
+			```
+		lineageTag: 51a1832d-c9ca-4db9-8e0b-6ba418687dde
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Avg_Days_Delivery LY' =
+			CALCULATE(
+			     [Avg_Days_Delivery],
+			     DATEADD('silver date'[date], -1, YEAR))
+		lineageTag: 99b49473-8d2a-44b0-903a-be6723f77dcd
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Delivery Variance Label' =
+			
+			VAR CurrentNew = [Avg_Days_Delivery]
+			VAR LastYearNew = [Avg_Days_Delivery LY]
+			VAR Diff = DIVIDE((CurrentNew - LastYearNew), LastYearNew) * 100
+			VAR Arrow = IF(Diff > 0, UNICHAR(9650), UNICHAR(9660)) -- ▲ hoặc ▼
+			
+			RETURN
+			    Arrow & " " & FORMAT(ABS(Diff), "#,##0.00") & " % "& " Last Year"
+		lineageTag: 3afc0116-6c45-4c70-85a2-66558b855eed
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Delivery Trend Color' =
+			
+			IF([Avg_Days_Delivery] <= [Avg_Days_Delivery LY], "#00B050", "#FF0000") // Xanh lá nếu tăng, Đỏ nếu giảm
+		lineageTag: b4bd51b9-0183-4c1e-9791-d8daa936f78c
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'On Time Delivery Pct LY' =
+			CALCULATE(
+			    [On Time Delivery Pct],
+			    DATEADD('silver date'[date], -1, YEAR))
+		lineageTag: 311043c4-97ff-4f6b-8f8b-f9a255226ac0
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'OTD Variance Label' =
+			
+			VAR CurrentNew =[On Time Delivery Pct]
+			VAR LastYearNew = [On Time Delivery Pct LY]
+			VAR Diff = DIVIDE((CurrentNew - LastYearNew), LastYearNew) * 100
+			VAR Arrow = IF(Diff > 0, UNICHAR(9650), UNICHAR(9660)) -- ▲ hoặc ▼
+			
+			RETURN
+			    Arrow & " " & FORMAT(ABS(Diff), "#,##0.00") & " % "& " Last Year"
+		lineageTag: 5dacc999-bfe0-4770-9d04-6f7004ad95d0
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'OTD Trend Color' =
+			
+			IF([On Time Delivery Pct] >= [On Time Delivery Pct LY], "#00B050", "#FF0000") // Xanh lá nếu tăng, Đỏ nếu giảm
+		lineageTag: edfa3639-ca4a-497a-893c-6f1ac1c62847
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Avg_Transit = ```
+			AVERAGE('gold fact_operations_delivery'[transit_time_days]) 
+			```
+		lineageTag: 62e5367c-b18e-4ceb-95a9-c062a060e931
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Total Late Orders' = SUM('gold fact_operations_delivery'[is_late])
+		lineageTag: a326fb67-354f-41a8-be65-8390198c7f75
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure '% Late Orders by Carrier in Area' = ```
+			
+			VAR LateOrdersPerCarrier = [Total Late Orders]
+			VAR TotalLateOrdersInArea = 
+			    CALCULATE(
+			        [Total Late Orders], 
+			        ALL('gold fact_operations_delivery'[carrier_name])
+			    )
+			RETURN 
+			    DIVIDE(LateOrdersPerCarrier, TotalLateOrdersInArea, 0)
+			```
+		lineageTag: eb794b21-9652-4dc4-a910-d3aece02796c
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Avg Time Approved to Carrier' = ```
+			
+			AVERAGEX(
+			    'gold fact_operations_delivery',
+			    DATEDIFF(
+			        'gold fact_operations_delivery'[order_approved_at], 
+			        'gold fact_operations_delivery'[order_delivered_carrier_date], 
+			        SECOND
+			    ) / 86400.0
+			)
+			```
+		lineageTag: 248a4257-b1e4-44ee-9537-d75b4d86cea5
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Avg Time Purchase to Approved' = ```
+			
+			AVERAGEX(
+			    'gold fact_operations_delivery',
+			    -- Tính hiệu số giây rồi chia cho 86400 để ra số ngày thập phân
+			    DATEDIFF(
+			        'gold fact_operations_delivery'[order_purchase_timestamp], 
+			        'gold fact_operations_delivery'[order_approved_at], 
+			        SECOND
+			    ) / 86400.0
+			)
+			```
+		lineageTag: daef5c3c-206c-452e-b40c-44bb1c7b8b3e
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Simulated Avg Delivery Days' =
+			
+			VAR CurrentProcessing = AVERAGE('gold fact_operations_delivery'[processing_time_days])
+			VAR SimulatedTransit = 2
+			RETURN
+			    CurrentProcessing + SimulatedTransit
+		lineageTag: 0b8900d9-b5db-4cf1-86d2-a7bd91b1375d
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Dynamic Target OTD' =
+			
+			IF(SELECTEDVALUE('gold fact_operations_delivery'[branch_code]) = "HCM", 0.85, 0.80)
+		lineageTag: 04ab724f-3b64-41ff-b302-7eb8b4494b1a
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column carrier_name
+		dataType: string
+		lineageTag: 40e5447e-9be0-484e-b754-72757eb8dadd
+		summarizeBy: none
+		sourceColumn: carrier_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column shipping_limit_date
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 03b6a27c-61cf-495b-bb7c-219dc9276e93
+		summarizeBy: none
+		sourceColumn: shipping_limit_date
+
+		variation Variation
+			isDefault
+			relationship: 0254109f-ff32-4665-9e3e-f5080f39842d
+			defaultHierarchy: LocalDateTable_ce7168b4-3ff2-4f55-a051-71cdc4e6d941.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column order_purchase_date
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 2557f511-e0a2-4618-8c50-51dfa06a982a
+		summarizeBy: none
+		sourceColumn: order_purchase_date
+
+		variation Variation
+			isDefault
+			relationship: c699c3ee-ffaa-4021-a7f3-e6ff5418fafe
+			defaultHierarchy: LocalDateTable_e30b92c5-1580-4384-bd45-7a4bcb1a4b2a.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column order_delivered_carrier_date
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 1df26814-fe3c-4191-a74a-d1b02f74f533
+		summarizeBy: none
+		sourceColumn: order_delivered_carrier_date
+
+		variation Variation
+			isDefault
+			relationship: ce004c29-e14d-4464-86e5-38899307d4bc
+			defaultHierarchy: LocalDateTable_990e77f7-f3ed-4a53-b2bc-886a3ecc1a0d.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column order_delivered_customer_date
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 74ccb44e-7bc4-48de-a0b6-696deb536349
+		summarizeBy: none
+		sourceColumn: order_delivered_customer_date
+
+		variation Variation
+			isDefault
+			relationship: b1493be3-87bd-4340-8062-f9bfe9823424
+			defaultHierarchy: LocalDateTable_bb649f83-6515-4f81-a8c3-0384a88e9123.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column processing_time_days
+		dataType: double
+		lineageTag: 93591bd9-399a-44b2-a3f4-1df74b5ecad3
+		summarizeBy: sum
+		sourceColumn: processing_time_days
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column transit_time_days
+		dataType: double
+		lineageTag: cf7e6f3f-687d-40bc-b6f5-55ccc518487c
+		summarizeBy: sum
+		sourceColumn: transit_time_days
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column actual_delivery_days
+		dataType: double
+		lineageTag: c1cd976a-e20d-4a37-a587-1be6e512f919
+		summarizeBy: sum
+		sourceColumn: actual_delivery_days
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column days_diff_estimated
+		dataType: int64
+		lineageTag: 57145897-9bdb-40c7-a7f9-fb3e29c4d5ec
+		summarizeBy: sum
+		sourceColumn: days_diff_estimated
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column is_late
+		dataType: int64
+		formatString: 0
+		lineageTag: a7750187-3e71-4ad2-9df4-313c2aeee3bc
+		summarizeBy: sum
+		sourceColumn: is_late
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_shipping_limit_violated
+		dataType: int64
+		formatString: 0
+		lineageTag: a7566fde-b5e4-4355-bb1e-6338398e807f
+		summarizeBy: sum
+		sourceColumn: is_shipping_limit_violated
+
+		annotation SummarizationSetBy = Automatic
+
+	column created_at
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: eadbe799-e73e-4bb8-adb0-93822af2bc39
+		summarizeBy: none
+		sourceColumn: created_at
+
+		variation Variation
+			isDefault
+			relationship: 9dca3bb1-4812-4bd6-93aa-4c0828dc794e
+			defaultHierarchy: LocalDateTable_5a9fb315-453e-4a57-b456-7ce461912aa4.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_late_text = ```
+			
+			IF(
+			    ISBLANK('gold fact_operations_delivery'[is_late]), 
+			    BLANK(), 
+			    IF('gold fact_operations_delivery'[is_late] = 1, "Late Orders", "On Time Orders")
+			)
+			```
+		lineageTag: c089cf18-e07d-42c7-8018-d5fa67a35228
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column order_estimated_delivery_date
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 6ac9b3fb-6ed5-452c-bb8b-11d325a8e0e1
+		summarizeBy: none
+		sourceColumn: order_estimated_delivery_date
+
+		variation Variation
+			isDefault
+			relationship: a9c0bc1c-dd04-4aa0-af44-3a5734ce3bdd
+			defaultHierarchy: LocalDateTable_19ae60bb-1664-4ecd-bcb0-b2d2410f5938.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column estimated_delivery_days
+		dataType: double
+		lineageTag: 83a791c1-31a4-4e2c-80b5-499071e7fadb
+		summarizeBy: sum
+		sourceColumn: estimated_delivery_days
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column order_id
+		dataType: string
+		lineageTag: fc74281a-b12c-4a22-829b-b163504b692c
+		summarizeBy: none
+		sourceColumn: order_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_id
+		dataType: string
+		lineageTag: f743482e-120e-4eef-b69a-ee7b046511a0
+		summarizeBy: none
+		sourceColumn: customer_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column branch_code
+		dataType: string
+		lineageTag: 9ec54b65-5e96-4eb9-801f-5ba67d82afe1
+		summarizeBy: none
+		sourceColumn: branch_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column order_purchase_timestamp
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: fcacab25-afb6-430c-9dcf-2a162e067d6e
+		summarizeBy: none
+		sourceColumn: order_purchase_timestamp
+
+		variation Variation
+			isDefault
+			relationship: 8f0603ec-a48d-466c-81f7-fdd985b6ceff
+			defaultHierarchy: LocalDateTable_c8e23a23-bf99-4f5a-b4d8-4a5fa2c3ee33.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column order_approved_at
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 0f45348f-03bc-4d97-ac7c-5ed73f8265a2
+		summarizeBy: none
+		sourceColumn: order_approved_at
+
+		variation Variation
+			isDefault
+			relationship: 255a9f2a-9c9e-4dda-850e-3bc6127443b2
+			defaultHierarchy: LocalDateTable_f2ef684e-06b7-4c3b-a1d5-842fe1023db1.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column hour_
+		dataType: double
+		formatString: 0
+		lineageTag: c8af9a13-f063-4047-afb1-c0ff4fa1d182
+		summarizeBy: sum
+		sourceColumn: hour_
+
+		annotation SummarizationSetBy = Automatic
+
+	column year_
+		dataType: double
+		lineageTag: a71dc47b-7e9e-4e6e-8dd3-e55d6ecf389c
+		summarizeBy: sum
+		sourceColumn: year_
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition 'gold fact_operations_delivery' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5434", "postgres"),
+				    gold_fact_operations_delivery = Source{[Schema="gold",Item="fact_operations_delivery"]}[Data]
+				in
+				    gold_fact_operations_delivery
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

@@ -1,0 +1,176 @@
+relationship 8ee88249-59f2-4f61-856c-27726f677c5c
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'gold fact_customer_satisfaction'.order_delivered_customer_date
+	toColumn: LocalDateTable_12eeb81f-853b-4819-b6cc-c2c602c69904.Date
+
+relationship fc13f4e6-3f73-47e1-a90f-16afa48c5fcf
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'gold fact_customer_satisfaction'.order_purchase_date
+	toColumn: LocalDateTable_d72b1ae0-e73b-444c-855c-79e0d65d2225.Date
+
+relationship 81dea9b7-b1f6-4674-bbc2-e4c32bc1432e
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'gold fact_customer_satisfaction'.created_at
+	toColumn: LocalDateTable_1890d019-6a59-4c5b-b766-341fed13c128.Date
+
+relationship 94b70cae-ed4d-4583-a1b4-c7a80fda9f08
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'gold fact_customer_segment'.created_at
+	toColumn: LocalDateTable_b6d46213-057f-43d9-b864-1a2d61ea2c1b.Date
+
+relationship 0254109f-ff32-4665-9e3e-f5080f39842d
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'gold fact_operations_delivery'.shipping_limit_date
+	toColumn: LocalDateTable_ce7168b4-3ff2-4f55-a051-71cdc4e6d941.Date
+
+relationship c699c3ee-ffaa-4021-a7f3-e6ff5418fafe
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'gold fact_operations_delivery'.order_purchase_date
+	toColumn: LocalDateTable_e30b92c5-1580-4384-bd45-7a4bcb1a4b2a.Date
+
+relationship ce004c29-e14d-4464-86e5-38899307d4bc
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'gold fact_operations_delivery'.order_delivered_carrier_date
+	toColumn: LocalDateTable_990e77f7-f3ed-4a53-b2bc-886a3ecc1a0d.Date
+
+relationship b1493be3-87bd-4340-8062-f9bfe9823424
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'gold fact_operations_delivery'.order_delivered_customer_date
+	toColumn: LocalDateTable_bb649f83-6515-4f81-a8c3-0384a88e9123.Date
+
+relationship 9dca3bb1-4812-4bd6-93aa-4c0828dc794e
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'gold fact_operations_delivery'.created_at
+	toColumn: LocalDateTable_5a9fb315-453e-4a57-b456-7ce461912aa4.Date
+
+relationship 2120e6c6-923f-410c-81f7-4eb60ecded56
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'gold fact_sales_performance'.created_at
+	toColumn: LocalDateTable_7dd1523f-add0-43eb-848e-c7608af7e66c.Date
+
+relationship 5850287f-d5a1-4178-a497-67dbeb10bb7f
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'silver date'.date
+	toColumn: LocalDateTable_3c440951-2141-4063-ac5c-9fe1701360ad.Date
+
+relationship be31ae8a-06ed-42f6-a62a-e664df4cc477
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'silver date'.created_at
+	toColumn: LocalDateTable_8cdb9d7e-ae9d-464c-992b-5bc365a271de.Date
+
+relationship AutoDetected_06ad481c-fcb8-4a55-8abd-7d99d0bc5eef
+	crossFilteringBehavior: bothDirections
+	fromCardinality: one
+	fromColumn: 'gold fact_sales_performance'.order_id
+	toColumn: 'gold fact_customer_satisfaction'.order_id
+
+relationship 7f2679ca-2472-d103-ae64-77dddad8e719
+	fromColumn: 'gold fact_customer_segment'.report_month
+	toColumn: 'silver date'.date
+
+relationship 75a71935-774f-885c-2213-35774021d15b
+	fromColumn: 'gold fact_sales_performance'.order_purchase_date
+	toColumn: 'silver date'.date
+
+relationship d8728b23-eaf1-4d4d-a5e5-e958ecf67920
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'gold dim_customer_cohort'.cohort_month
+	toColumn: LocalDateTable_12e33d02-323e-4c45-b38e-6cdd139c11a6.Date
+
+relationship AutoDetected_6d6cf6a8-703f-4e3f-8d90-c536feedf44f
+	fromColumn: 'gold fact_customer_segment'.customer_id
+	toColumn: 'gold dim_customer_cohort'.customer_id
+
+relationship AutoDetected_63480bce-b2b7-4d9a-afe4-784acab03fc3
+	fromColumn: 'gold fact_cohort_analysis'.customer_id
+	toColumn: 'gold dim_customer_cohort'.customer_id
+
+relationship 1a02c1ca-3057-4200-9b6e-4d6daff88a0e
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'gold fact_cohort_analysis'.cohort_month
+	toColumn: LocalDateTable_4294e549-f10c-483c-b2b5-5629f3768fc0.Date
+
+relationship 27642e2f-706d-f087-4f37-bb8e9c34943a
+	fromColumn: 'gold fact_sales_performance'.customer_id
+	toColumn: 'gold dim_customer_cohort'.customer_id
+
+relationship dd34d0b1-3d65-48d3-a1c1-51d59a01df1a
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'gold fact_marketing_performance'.created_at
+	toColumn: LocalDateTable_fbde629e-0d81-45ca-a7a0-9ff31324bd37.Date
+
+relationship a4f9c4ea-de13-5b43-de45-415169ff2ce9
+	fromColumn: 'gold fact_marketing_performance'.date
+	toColumn: 'silver date'.date
+
+relationship 5c62755f-3680-fce8-ff05-670d4fedb958
+	fromColumn: 'gold fact_cohort_analysis'.activity_month
+	toColumn: 'silver date'.date
+
+relationship 2fc535b1-2bae-3583-420b-ce4a05e92fb3
+	fromColumn: 'gold forecast_q1_2025'.month
+	toColumn: 'silver date'.date
+
+relationship ff552c9d-80db-fe05-9b36-0e1941c57b20
+	crossFilteringBehavior: bothDirections
+	toCardinality: many
+	fromColumn: 'gold forecast_q1_2025'.branch_code
+	toColumn: 'gold fact_sales_performance'.branch_code
+
+relationship 54459ba3-b64d-8430-9058-a6e79953583c
+	fromColumn: 'gold forecast_q1_2025'.branch_code
+	toColumn: dim_branch.branch_code
+
+relationship ebb78a5e-bea5-6c2f-95f6-25802efd1934
+	isActive: false
+	fromColumn: 'gold fact_sales_performance'.branch_code
+	toColumn: dim_branch.branch_code
+
+relationship a9c0bc1c-dd04-4aa0-af44-3a5734ce3bdd
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'gold fact_operations_delivery'.order_estimated_delivery_date
+	toColumn: LocalDateTable_19ae60bb-1664-4ecd-bcb0-b2d2410f5938.Date
+
+relationship AutoDetected_b55770ba-6bc4-425b-b0ee-3a024fc0322a
+	crossFilteringBehavior: bothDirections
+	fromCardinality: one
+	fromColumn: 'gold fact_operations_delivery'.order_id
+	toColumn: 'gold fact_customer_satisfaction'.order_id
+
+relationship AutoDetected_3e06abb5-2b07-4485-afc5-fc25a259bae2
+	isActive: false
+	fromColumn: 'gold fact_operations_delivery'.customer_id
+	toColumn: 'gold dim_customer_cohort'.customer_id
+
+relationship AutoDetected_b867b00c-8126-4ee8-b2a3-c85d3b0ac168
+	isActive: false
+	fromColumn: 'gold fact_operations_delivery'.branch_code
+	toColumn: dim_branch.branch_code
+
+relationship 8f0603ec-a48d-466c-81f7-fdd985b6ceff
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'gold fact_operations_delivery'.order_purchase_timestamp
+	toColumn: LocalDateTable_c8e23a23-bf99-4f5a-b4d8-4a5fa2c3ee33.Date
+
+relationship bd9f57fd-6870-4102-91ac-54071bda544e
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'gold fact_customer_segment_with_branch'.created_at
+	toColumn: LocalDateTable_ecd6d457-a66e-4ae6-bdee-9998b406cad0.Date
+
+relationship AutoDetected_e1dc09fa-5b9c-41ba-9722-4435091b23a8
+	fromColumn: 'gold fact_customer_segment_with_branch'.customer_id
+	toColumn: 'gold dim_customer_cohort'.customer_id
+
+relationship AutoDetected_906da84e-1a75-4f2e-a22b-d941fd2cee58
+	fromColumn: 'gold fact_customer_segment_with_branch'.branch_code
+	toColumn: dim_branch.branch_code
+
+relationship 53aa3bc2-3c4c-0837-760f-77f103e110b7
+	fromColumn: 'gold fact_customer_segment_with_branch'.report_month
+	toColumn: 'silver date'.date
+
+relationship 255a9f2a-9c9e-4dda-850e-3bc6127443b2
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'gold fact_operations_delivery'.order_approved_at
+	toColumn: LocalDateTable_f2ef684e-06b7-4c3b-a1d5-842fe1023db1.Date
+

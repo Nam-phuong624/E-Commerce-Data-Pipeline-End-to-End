@@ -1,0 +1,54 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	discourageImplicitMeasures
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation PBI_QueryOrder = ["gold fact_customer_satisfaction","gold fact_customer_segment","gold fact_operations_delivery","gold fact_sales_performance","silver date","gold fact_cohort_analysis","gold dim_customer_cohort","gold fact_marketing_performance","gold forecast_q1_2025","dim_branch","gold fact_customer_segment_with_branch","RFM Thresholds"]
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBIDesktopVersion = 2.144.1378.0 (25.06)+cba1e61f16ea36d44901f06fa446299040122394
+
+annotation PBI_ProTooling = ["CalcGroup","DevMode"]
+
+ref table 'gold fact_customer_satisfaction'
+ref table DateTableTemplate_154600d7-fb77-4929-b898-e9014636dc9a
+ref table LocalDateTable_12eeb81f-853b-4819-b6cc-c2c602c69904
+ref table LocalDateTable_d72b1ae0-e73b-444c-855c-79e0d65d2225
+ref table LocalDateTable_1890d019-6a59-4c5b-b766-341fed13c128
+ref table 'gold fact_customer_segment'
+ref table LocalDateTable_b6d46213-057f-43d9-b864-1a2d61ea2c1b
+ref table 'gold fact_operations_delivery'
+ref table LocalDateTable_ce7168b4-3ff2-4f55-a051-71cdc4e6d941
+ref table LocalDateTable_e30b92c5-1580-4384-bd45-7a4bcb1a4b2a
+ref table LocalDateTable_990e77f7-f3ed-4a53-b2bc-886a3ecc1a0d
+ref table LocalDateTable_bb649f83-6515-4f81-a8c3-0384a88e9123
+ref table LocalDateTable_5a9fb315-453e-4a57-b456-7ce461912aa4
+ref table 'gold fact_sales_performance'
+ref table LocalDateTable_7dd1523f-add0-43eb-848e-c7608af7e66c
+ref table 'silver date'
+ref table LocalDateTable_3c440951-2141-4063-ac5c-9fe1701360ad
+ref table LocalDateTable_8cdb9d7e-ae9d-464c-992b-5bc365a271de
+ref table 'gold fact_cohort_analysis'
+ref table 'gold dim_customer_cohort'
+ref table LocalDateTable_12e33d02-323e-4c45-b38e-6cdd139c11a6
+ref table LocalDateTable_4294e549-f10c-483c-b2b5-5629f3768fc0
+ref table 'gold fact_marketing_performance'
+ref table LocalDateTable_fbde629e-0d81-45ca-a7a0-9ff31324bd37
+ref table 'Calculation group'
+ref table 'gold forecast_q1_2025'
+ref table dim_branch
+ref table LocalDateTable_19ae60bb-1664-4ecd-bcb0-b2d2410f5938
+ref table LocalDateTable_c8e23a23-bf99-4f5a-b4d8-4a5fa2c3ee33
+ref table 'gold fact_customer_segment_with_branch'
+ref table LocalDateTable_ecd6d457-a66e-4ae6-bdee-9998b406cad0
+ref table LocalDateTable_f2ef684e-06b7-4c3b-a1d5-842fe1023db1
+ref table 'Target Transit Time Value'
+ref table 'RFM Thresholds'
+
+ref cultureInfo en-US
+
